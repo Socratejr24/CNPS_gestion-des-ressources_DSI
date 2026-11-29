@@ -815,3 +815,56 @@
 .app-drawer__empty { padding: 2rem 1rem; text-align: center; font-size: 0.85rem; color: #6b7190; }
 .app-drawer__footer form { margin: 0; }
 .app-drawer__footer .app-drawer__see-all { border: 0; background: none; width: 100%; cursor: pointer; font: inherit; }
+
+/* ============================================
+   Avertissement d'inactivité (déconnexion automatique)
+   ============================================ */
+.inactivite-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(20, 26, 74, 0.55);
+    backdrop-filter: blur(2px);
+}
+.inactivite-modal {
+    width: 100%;
+    max-width: 400px;
+    padding: 1.75rem 1.5rem 1.5rem;
+    border-radius: 16px;
+    background: #ffffff;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(8, 12, 40, 0.3);
+}
+.inactivite-modal__icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 0.9rem;
+    border-radius: 50%;
+    background: #fff3e0;
+    color: #de7c0f;
+}
+.inactivite-modal__titre { margin: 0 0 0.5rem; font-family: 'Poppins', 'Inter', sans-serif; font-size: 1.2rem; font-weight: 600; color: #1b2140; }
+.inactivite-modal__texte { margin: 0 0 1.4rem; font-size: 0.9rem; line-height: 1.55; color: #6b7190; }
+.inactivite-modal__compteur { font-size: 1.05rem; color: #c26c0b; font-variant-numeric: tabular-nums; }
+.inactivite-modal__actions { display: flex; gap: 0.6rem; }
+.inactivite-modal__btn {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: #27357e;
+    color: #ffffff;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+.inactivite-modal__btn:hover { background: #1d2865; }
+.inactivite-modal__btn--ghost { background: #eef0f6; color: #1b2140; }
+.inactivite-modal__btn--ghost:hover { background: #e2e5f0; }

@@ -92,6 +92,34 @@
         <x-toast-container />
     </div>
 
+    {{-- Déconnexion automatique après inactivité (config session.inactivite) --}}
+    @auth
+        <div x-data="surveillanceInactivite({
+                minutes: {{ (int) config('session.inactivite', 30) }},
+                avertissement: {{ (int) config('session.inactivite_avertissement', 2) }},
+                urlMaintien: @js(route('session.maintenir')),
+                urlDeconnexion: @js(route('logout')),
+                urlConnexion: @js(route('login', ['inactivite' => 1])),
+             })">
+            <div class="inactivite-overlay" x-show="avertir" x-cloak x-transition.opacity role="alertdialog"
+                 aria-labelledby="inactivite-titre" aria-describedby="inactivite-texte">
+                <div class="inactivite-modal">
+                    <div class="inactivite-modal__icone"><x-icon name="clock" size="lg" /></div>
+                    <h2 id="inactivite-titre" class="inactivite-modal__titre">Êtes-vous toujours là ?</h2>
+                    <p id="inactivite-texte" class="inactivite-modal__texte">
+                        Sans activité, vous serez déconnecté dans
+                        <strong class="inactivite-modal__compteur" x-text="restant"></strong>
+                        pour protéger vos données.
+                    </p>
+                    <div class="inactivite-modal__actions">
+                        <button type="button" class="inactivite-modal__btn inactivite-modal__btn--ghost" @click="deconnecter()">Se déconnecter</button>
+                        <button type="button" class="inactivite-modal__btn" @click="rester()">Rester connecté</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endauth
+
     @stack('scripts')
 
 </body>

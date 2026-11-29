@@ -34,6 +34,21 @@ return [
 
     'lifetime' => (int) env('SESSION_LIFETIME', 120),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Déconnexion automatique après inactivité (CNPS)
+    |--------------------------------------------------------------------------
+    |
+    | Minutes sans activité avant déconnexion (middleware DeconnecterSiInactif
+    | et surveillance côté navigateur). L'avertissement apparaît
+    | `inactivite_avertissement` minutes avant. `lifetime` doit rester supérieur.
+    |
+    */
+
+    'inactivite' => (int) env('SESSION_INACTIVITE', 30),
+
+    'inactivite_avertissement' => (int) env('SESSION_INACTIVITE_AVERTISSEMENT', 2),
+
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
     /*

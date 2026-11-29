@@ -23,9 +23,20 @@ class ConnexionController extends Controller
 
     public function __construct(private AuthentificationService $authentification) {}
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('auth.login');
+        // Déconnexion déclenchée par la surveillance d'inactivité du navigateur.
+        $messageInactivite = $request->boolean('inactivite')
+            ? str_replace(':minutes', (string) config('session.inactivite', 30), \App\Http\Middleware\DeconnecterSiInactif::MESSAGE)
+            : null;
+
+        return view('auth.login', ['messageInactivite' => $messageInactivite]);
+    }
+
+    /** Signal d'activité envoyé par le navigateur (le middleware met l'horodatage à jour). */
+    public function maintenir(): \Illuminate\Http\Response
+    {
+        return response()->noContent();
     }
 
     /**
@@ -68,6 +79,7 @@ class ConnexionController extends Controller
         RateLimiter::clear($cle);
         Auth::login($utilisateur);
         $request->session()->regenerate();
+        $request->session()->put(\App\Http\Middleware\DeconnecterSiInactif::CLE, now()->getTimestamp());
 
         Log::info('Connexion réussie', ['utilisateur_id' => $utilisateur->id, 'ip' => $request->ip()]);
 

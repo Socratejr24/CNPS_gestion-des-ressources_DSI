@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
         $middleware->web(append: [
+            \App\Http\Middleware\DeconnecterSiInactif::class,
             \App\Http\Middleware\VerifierCompteActif::class,
         ]);
 

@@ -106,6 +106,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [ConnexionController::class, 'destroy'])->name('logout');
 
+    // Signal d'activité du navigateur (déconnexion après inactivité, cf. DeconnecterSiInactif).
+    Route::post('/session/maintenir', [ConnexionController::class, 'maintenir'])->name('session.maintenir');
+
     // Notifications internes (SFD §12.3).
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/{id}', [NotificationController::class, 'lire'])->whereUuid('id')->name('notifications.lire');

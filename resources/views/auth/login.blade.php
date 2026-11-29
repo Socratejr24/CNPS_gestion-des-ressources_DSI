@@ -8,7 +8,7 @@
 
 @section('content')
 
-<div class="login" x-data="loginForm()" x-init="init(@js($errors->first('identifiant') ?: ''))">
+<div class="login" x-data="loginForm()" x-init="init(@js($errors->first('identifiant') ?: ($messageInactivite ?? '')))">
 
     {{-- ===== PANNEAU INSTITUTIONNEL ===== --}}
     <aside class="login-brand">
