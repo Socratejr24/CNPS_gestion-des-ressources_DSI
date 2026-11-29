@@ -8,9 +8,12 @@ use App\Exceptions\RegleMetierException;
 use App\Models\Demande;
 use App\Models\Departement;
 use App\Models\Permission;
+use App\Models\Ressource;
 use App\Models\Role;
+use App\Models\Service;
 use App\Models\User;
 use App\Services\Demandes\Journal;
+use App\Services\Interfaces\IDemandeService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\LazyLoadingViolationException;
 use Illuminate\Database\QueryException;
@@ -127,6 +130,139 @@ class IntegriteSchemaTest extends TestCase
 
         $this->expectException(RegleMetierException::class);
         $soumise->delete();
+    }
+
+    public function test_destination_coherente_garantie_par_la_base(): void
+    {
+        $demande = Demande::factory()->create();
+        $service = Service::factory()->create();
+        $departement = Departement::factory()->create();
+
+        // Brouillon incomplet : type choisi, destination encore vide.
+        DB::table('demandes')->where('id', $demande->id)->update(['destination_type' => 'SERVICE']);
+        DB::table('demandes')->where('id', $demande->id)->update(['destination_service_id' => $service->id]);
+
+        try {
+            DB::table('demandes')->where('id', $demande->id)->update(['destination_departement_id' => $departement->id]);
+            $this->fail('Deux destinations acceptées.');
+        } catch (QueryException $e) {
+            $this->assertStringContainsString('demandes_destination_coherente', $e->getMessage());
+        }
+
+        $this->expectException(QueryException::class);
+        DB::table('demandes')->where('id', $demande->id)->update(['destination_type' => null]);
+    }
+
+    public function test_quantites_valides_garanties_par_la_base(): void
+    {
+        $demande = Demande::factory()->create();
+        $ligne = $demande->lignes()->create(['ressource_id' => Ressource::factory()->create()->id, 'quantite_demandee' => 1]);
+
+        foreach ([['quantite_demandee' => 0], ['quantite_fournie' => -1]] as $valeurs) {
+            try {
+                DB::table('demande_lignes')->where('id', $ligne->id)->update($valeurs);
+                $this->fail('Quantité invalide acceptée : '.json_encode($valeurs));
+            } catch (QueryException $e) {
+                $this->assertStringContainsString('demande_lignes_quantites_valides', $e->getMessage());
+            }
+        }
+
+        DB::table('demande_lignes')->where('id', $ligne->id)->update(['quantite_fournie' => 0]);
+        $this->assertSame(0, $ligne->refresh()->quantite_fournie);
+    }
+
+    public function test_categorie_de_ressource_obligatoire_en_base(): void
+    {
+        $this->expectException(QueryException::class);
+        DB::table('ressources')->insert(['reference' => 'SANS-CAT', 'designation' => 'Sans catégorie']);
+    }
+
+    public function test_collision_de_reference_rejouee(): void
+    {
+        $demandeur = User::factory()->create(['service_id' => Service::factory()->create()->id]);
+        $autre = Demande::factory()->create();
+
+        // Simule une création concurrente : à la première tentative, juste avant l'insertion,
+        // une autre demande prend la référence calculée. L'annulation de la transaction
+        // efface aussi cette collision simulée : la seconde tentative aboutit.
+        $tentatives = 0;
+        Demande::creating(function (Demande $demande) use (&$tentatives, $autre) {
+            if (str_starts_with($demande->reference, 'DEM-2')) {
+                if (++$tentatives === 1) {
+                    DB::table('demandes')->where('id', $autre->id)->update(['reference' => $demande->reference]);
+                }
+            }
+        });
+
+        $demande = app(IDemandeService::class)->creer($demandeur, ['objet' => 'Concurrente', 'lignes' => []]);
+
+        $this->assertSame(2, $tentatives);
+        $this->assertMatchesRegularExpression('/^DEM-\d{4}-00001$/', $demande->reference);
+        $this->assertSame(1, Demande::where('objet', 'Concurrente')->count());
+        $this->assertSame(1, $demande->evenements()->count());
+    }
+
+    public function test_role_et_permission_supprimes_restaures_a_la_recreation(): void
+    {
+        $admin = User::factory()->create();
+        $admin->roles()->attach(Role::create(['libelle' => Role::ADMINISTRATEUR]));
+
+        $role = Role::create(['libelle' => 'Auditeur', 'description' => 'Ancienne']);
+        $permission = Permission::create(['libelle' => 'Lire', 'slug' => 'lire']);
+        $role->permissions()->attach($permission);
+        $role->utilisateurs()->attach(User::factory()->create());
+        $role->delete();
+        $permission->roles()->attach(Role::create(['libelle' => 'Lecteur']));
+        $permission->delete();
+
+        $this->actingAs($admin)->post('/admin/roles', ['libelle' => 'Auditeur'])
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $this->actingAs($admin)->post('/admin/roles/permissions', ['libelle' => 'Lire tout', 'slug' => 'lire'])
+            ->assertSessionHasNoErrors();
+
+        $restaure = Role::withTrashed()->where('libelle', 'Auditeur')->sole();
+        $this->assertSame($role->id, $restaure->id);
+        $this->assertFalse($restaure->trashed());
+        $this->assertNull($restaure->description);
+        $this->assertNull($restaure->deleted_by);
+        $this->assertSame(0, $restaure->utilisateurs()->count());
+        $this->assertSame(0, $restaure->permissions()->count());
+
+        $restauree = Permission::withTrashed()->where('slug', 'lire')->sole();
+        $this->assertSame($permission->id, $restauree->id);
+        $this->assertSame('Lire tout', $restauree->libelle);
+        $this->assertSame(0, $restauree->roles()->count());
+
+        // Un rôle actif garde son libellé réservé.
+        $this->actingAs($admin)->post('/admin/roles', ['libelle' => 'Auditeur'])->assertSessionHasErrors('libelle');
+    }
+
+    public function test_anomalie_lignes_referencent_les_lignes_de_la_demande(): void
+    {
+        $demande = Demande::factory()->create();
+        $ligne = $demande->lignes()->create(['ressource_id' => Ressource::factory()->create()->id, 'quantite_demandee' => 2]);
+        $anomalie = $demande->anomalies()->create(['nature' => 'RESSOURCE_MANQUANTE', 'description' => 'x']);
+        $anomalie->lignes()->create(['demande_ligne_id' => $ligne->id, 'quantite' => 1]);
+
+        $this->assertSame($ligne->id, $anomalie->lignes()->sole()->demandeLigne->id);
+
+        // Une ligne citée par une anomalie ne peut plus être supprimée.
+        $this->expectException(QueryException::class);
+        DB::table('demande_lignes')->where('id', $ligne->id)->delete();
+    }
+
+    public function test_validateur_et_affectation_sans_requete_repetee(): void
+    {
+        $chef = User::factory()->create(['service_id' => ($service = Service::factory()->create())->id]);
+        $service->forceFill(['chef_id' => $chef->id])->save();
+        $chef = User::find($chef->id);
+
+        DB::enableQueryLog();
+        foreach (range(1, 3) as $ignore) {
+            $this->assertTrue($chef->estValidateur());
+            $this->assertTrue($chef->aUneAffectation());
+        }
+        $this->assertLessThanOrEqual(2, count(DB::getQueryLog()));
     }
 
     public function test_chargement_paresseux_detecte_hors_production(): void

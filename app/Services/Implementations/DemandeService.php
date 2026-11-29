@@ -19,10 +19,14 @@ use App\Services\Demandes\PerimetreReceveurs;
 use App\Services\Interfaces\IDemandeService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 class DemandeService implements IDemandeService
 {
+    /** Nombre de tentatives de création en cas de collision sur la référence. */
+    private const ESSAIS_REFERENCE = 3;
+
     // ==================================================================
     // Consultation
     // ==================================================================
@@ -97,18 +101,28 @@ class DemandeService implements IDemandeService
     {
         $this->verifierDestination($data, $demandeur);
 
-        return DB::transaction(function () use ($demandeur, $data) {
-            $demande = new Demande($this->champs($data));
-            $demande->reference = $this->nouvelleReference();
-            $demande->demandeur_id = $demandeur->id;
-            $demande->statut = DemandeStatut::BROUILLON;
-            $demande->save();
+        // Deux créations simultanées peuvent calculer la même référence : l'index unique
+        // refuse la seconde, qu'on rejoue alors avec le numéro suivant.
+        for ($essai = 1; ; $essai++) {
+            try {
+                return DB::transaction(function () use ($demandeur, $data) {
+                    $demande = new Demande($this->champs($data));
+                    $demande->reference = $this->nouvelleReference();
+                    $demande->demandeur_id = $demandeur->id;
+                    $demande->statut = DemandeStatut::BROUILLON;
+                    $demande->save();
 
-            $this->remplacerLignes($demande, $data['lignes'] ?? []);
-            Journal::ajouter($demande, $demandeur, ActionDemande::CREATION, null, DemandeStatut::BROUILLON);
+                    $this->remplacerLignes($demande, $data['lignes'] ?? []);
+                    Journal::ajouter($demande, $demandeur, ActionDemande::CREATION, null, DemandeStatut::BROUILLON);
 
-            return $demande->refresh();
-        });
+                    return $demande->refresh();
+                });
+            } catch (UniqueConstraintViolationException $e) {
+                if ($essai >= self::ESSAIS_REFERENCE || ! str_contains($e->getMessage(), 'reference')) {
+                    throw $e;
+                }
+            }
+        }
     }
 
     public function modifier(Demande $demande, array $data, User $auteur): Demande
@@ -213,25 +227,25 @@ class DemandeService implements IDemandeService
             if ($ligne === null) {
                 throw new RegleMetierException('Ressource concernée inconnue pour cette demande.');
             }
-            $concernees[] = ['ligne_id' => $ligne->id, 'quantite' => max(0, (int) $quantite)];
+            $concernees[$ligne->id] = ['demande_ligne_id' => $ligne->id, 'quantite' => max(0, (int) $quantite)];
         }
         if ($concernees === []) {
             throw new RegleMetierException('Indiquez au moins une ressource concernée par l\'anomalie.');
         }
 
         return DB::transaction(function () use ($demande, $demandeur, $natureAnomalie, $concernees, $description) {
-            $demande->anomalies()->create([
+            $anomalie = $demande->anomalies()->create([
                 'signalee_par_id' => $demandeur->id,
                 'nature' => $natureAnomalie,
                 'description' => trim($description),
-                'lignes' => $concernees,
             ]);
+            $anomalie->lignes()->createMany(array_values($concernees));
 
             $demande->statut = DemandeStatut::EN_COURS_REGULARISATION;
             $demande->save();
 
             $ressources = collect($concernees)
-                ->map(fn ($c) => $demande->lignes->firstWhere('id', $c['ligne_id'])->ressource->designation.($c['quantite'] ? " ({$c['quantite']})" : ''))
+                ->map(fn ($c) => $demande->lignes->firstWhere('id', $c['demande_ligne_id'])->ressource->designation.($c['quantite'] ? " ({$c['quantite']})" : ''))
                 ->implode(', ');
 
             Journal::ajouter($demande, $demandeur, ActionDemande::SIGNALEMENT_ANOMALIE,

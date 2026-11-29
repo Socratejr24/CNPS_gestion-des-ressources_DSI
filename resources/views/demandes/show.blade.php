@@ -209,8 +209,8 @@
                                     <p class="dem-histo__meta">Signalée par {{ $anomalie->signaleePar?->nomComplet() ?? '—' }} le {{ $anomalie->created_at->format('d/m/Y à H:i') }}</p>
                                     <p class="dem-anomalie__ressources">
                                         @foreach($anomalie->lignes as $concernee)
-                                            @php($l = $demande->lignes->firstWhere('id', $concernee['ligne_id']))
-                                            <span class="adm-role">{{ $l?->ressource->designation ?? 'Ressource supprimée' }}@if($concernee['quantite']) · {{ $concernee['quantite'] }}@endif</span>
+                                            @php($l = $demande->lignes->firstWhere('id', $concernee->demande_ligne_id))
+                                            <span class="adm-role">{{ $l?->ressource->designation ?? '—' }}@if($concernee->quantite) · {{ $concernee->quantite }}@endif</span>
                                         @endforeach
                                     </p>
                                     <p class="dem-histo__commentaire">{{ $anomalie->description }}</p>

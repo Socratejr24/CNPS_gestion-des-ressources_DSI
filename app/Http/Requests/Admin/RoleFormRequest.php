@@ -20,7 +20,10 @@ class RoleFormRequest extends FormRequest
     {
         return [
             // L'unicité porte aussi sur les rôles supprimés (contrainte UNIQUE en base).
-            'libelle' => ['required', 'string', 'max:255', Rule::unique('roles', 'libelle')->ignore($this->route('role'))],
+            // En création, le libellé d'un rôle supprimé est libre : ce rôle sera restauré.
+            'libelle' => ['required', 'string', 'max:255', $this->route('role')
+                ? Rule::unique('roles', 'libelle')->ignore($this->route('role'))
+                : Rule::unique('roles', 'libelle')->withoutTrashed()],
             'description' => ['nullable', 'string', 'max:1000'],
         ];
     }

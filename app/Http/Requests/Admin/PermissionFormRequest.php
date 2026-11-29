@@ -30,7 +30,10 @@ class PermissionFormRequest extends FormRequest
             'slug' => [
                 'required', 'string', 'max:255',
                 'regex:/^[a-z0-9]+([._-][a-z0-9]+)*$/',
-                Rule::unique('permissions', 'slug')->ignore($this->route('permission')),
+                // En création, le slug d'une permission supprimée est libre : elle sera restaurée.
+                $this->route('permission')
+                    ? Rule::unique('permissions', 'slug')->ignore($this->route('permission'))
+                    : Rule::unique('permissions', 'slug')->withoutTrashed(),
             ],
             'description' => ['nullable', 'string', 'max:1000'],
         ];

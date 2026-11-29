@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StorePermissionRequest extends FormRequest
 {
@@ -20,14 +21,14 @@ class StorePermissionRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-      public function rules(): array
-{
-    return [
-        'libelle' => ['required', 'string', 'max:255'],
-        'slug' => ['required', 'string', 'max:255', 'unique:permissions,slug'],
-        'description' => ['nullable', 'string'],
-        'is_active' => ['boolean'],
-    
-    ];
-}
+    public function rules(): array
+    {
+        return [
+            'libelle' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', Rule::unique('permissions', 'slug')->withoutTrashed()],
+            'description' => ['nullable', 'string'],
+            'is_active' => ['boolean'],
+
+        ];
+    }
 }

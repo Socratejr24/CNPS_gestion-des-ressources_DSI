@@ -4,33 +4,57 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Utilisateurs (SFD §3), jetons de réinitialisation et sessions.
+ * Le rattachement à un service (service_id) est ajouté avec l'organisation.
+ */
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::create('utilisateurs', function (Blueprint $table) {
             $table->id();
-            $table->string('matricule')->nullable()->unique();
+            $table->string('matricule')->nullable()->unique();      // agents CNPS (LDAP)
             $table->string('nom');
             $table->string('prenom');
             $table->string('email')->unique();
             $table->string('fonction')->nullable();
-            $table->string('identifiant')->nullable()->unique();
-            $table->string('mot_de_passe');
+            // SFD §3.1 : AGENT (LDAP) ou PRESTATAIRE (compte local).
+            $table->string('categorie', 20)->default('AGENT');
+            $table->string('identifiant')->nullable()->unique();    // identifiant LDAP
+            // Facultatif : les agents s'authentifient via l'annuaire.
+            $table->string('password')->nullable();
+            $table->rememberToken();
             $table->boolean('is_active')->default(true);
-            
-            // Traçabilité (sans clés étrangères pour l'instant pour éviter les conflits)
-            $table->unsignedBigInteger('cree_par')->nullable();
-            $table->unsignedBigInteger('modifie_par')->nullable();
-            $table->unsignedBigInteger('supprime_par')->nullable();
-            
-            $table->timestamps(); // cree_le et modifie_le
-            $table->timestamp('supprime_le')->nullable(); // Soft delete
+            $table->foreignId('created_by')->nullable()->constrained('utilisateurs')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('utilisateurs')->nullOnDelete();
+            $table->foreignId('deleted_by')->nullable()->constrained('utilisateurs')->nullOnDelete();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
+        // Réinitialisation de mot de passe des comptes locaux (prestataires).
+        Schema::create('password_reset_tokens', function (Blueprint $table) {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
+        });
+
+        // SESSION_DRIVER=database.
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
         });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('utilisateurs');
     }
 };

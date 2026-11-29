@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ActionDemande;
 use App\Enums\DemandeStatut;
+use App\Enums\NatureAnomalie;
 use App\Enums\TypeDestination;
 use App\Exceptions\RegleMetierException;
 use App\Http\Requests\DemandeRequest;
@@ -69,7 +71,7 @@ class DemandeController extends Controller
             'demandeur.service.departement', 'application', 'lignes.ressource.categorie',
             'destinationDepartement', 'destinationService', 'destinationUtilisateur.service',
             'serviceDemandeur.chef', 'serviceDemandeur.departement.responsable',
-            'evenements.utilisateur', 'receveur', 'anomalies.signaleePar', 'anomalies.regulariseePar',
+            'evenements.utilisateur', 'receveur', 'anomalies.signaleePar', 'anomalies.regulariseePar', 'anomalies.lignes',
         ]);
 
         $utilisateur = request()->user();
@@ -92,9 +94,9 @@ class DemandeController extends Controller
             'peutReceptionner' => $utilisateur->can('receptionner', $demande),
             'anomalieEnCours' => $demande->anomalieEnCours(),
             'impossibilite' => $demande->statut === DemandeStatut::TRAITEMENT_IMPOSSIBLE
-                ? $demande->evenements->where('action', \App\Enums\ActionDemande::IMPOSSIBILITE)->last()
+                ? $demande->evenements->where('action', ActionDemande::IMPOSSIBILITE)->last()
                 : null,
-            'natures' => \App\Enums\NatureAnomalie::cases(),
+            'natures' => NatureAnomalie::cases(),
         ]);
     }
 
@@ -164,7 +166,7 @@ class DemandeController extends Controller
     {
         Gate::authorize('receptionner', $demande);
         $donnees = $request->validate([
-            'nature' => ['required', Rule::enum(\App\Enums\NatureAnomalie::class)],
+            'nature' => ['required', Rule::enum(NatureAnomalie::class)],
             'description' => ['required', 'string', 'max:2000'],
             'concernees' => ['required', 'array', 'min:1'],
             'concernees.*' => ['integer'],

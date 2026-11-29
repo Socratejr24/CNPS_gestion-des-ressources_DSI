@@ -5,11 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Organisation de la DSI (SFD §2) : Structure → Département → Service → Utilisateur.
- *
- * Pas de soft delete sur les entités organisationnelles : la SFD prévoit
- * leur désactivation (is_active), jamais leur suppression, afin de préserver
- * l'historique des demandes qui y font référence.
+ * Organisation (SFD §2.3) : structures › départements › services, et rattachement
+ * des utilisateurs à un service.
  */
 return new class extends Migration
 {
@@ -28,12 +25,13 @@ return new class extends Migration
 
         Schema::create('departements', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('structure_id')->constrained('structures')->restrictOnDelete();
+            $table->foreignId('structure_id')->index()->constrained('structures')->restrictOnDelete();
             $table->string('code', 30)->unique();
             $table->string('libelle');
             $table->text('description')->nullable();
-            // N+2 : responsable du département (SFD §2.3, RG-16)
-            $table->foreignId('responsable_id')->nullable()->constrained('utilisateurs')->nullOnDelete();
+            // N+2 (RG-16) : rattaché directement au département, sans service ;
+            // ne dirige qu'un seul département. Plusieurs départements sans responsable permis.
+            $table->foreignId('responsable_id')->nullable()->unique()->constrained('utilisateurs')->nullOnDelete();
             $table->boolean('is_active')->default(true);
             $table->foreignId('created_by')->nullable()->constrained('utilisateurs')->nullOnDelete();
             $table->foreignId('updated_by')->nullable()->constrained('utilisateurs')->nullOnDelete();
@@ -42,12 +40,12 @@ return new class extends Migration
 
         Schema::create('services', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('departement_id')->constrained('departements')->restrictOnDelete();
+            $table->foreignId('departement_id')->index()->constrained('departements')->restrictOnDelete();
             $table->string('code', 30)->unique();
             $table->string('libelle');
             $table->text('description')->nullable();
-            // N+1 : chef de service (SFD §2.3, RG-15)
-            $table->foreignId('chef_id')->nullable()->constrained('utilisateurs')->nullOnDelete();
+            // N+1 (RG-15) : doit être affecté au service.
+            $table->foreignId('chef_id')->nullable()->index()->constrained('utilisateurs')->nullOnDelete();
             $table->boolean('is_active')->default(true);
             $table->foreignId('created_by')->nullable()->constrained('utilisateurs')->nullOnDelete();
             $table->foreignId('updated_by')->nullable()->constrained('utilisateurs')->nullOnDelete();
@@ -55,33 +53,20 @@ return new class extends Migration
         });
 
         Schema::table('utilisateurs', function (Blueprint $table) {
-            // SFD §3.1 : AGENT (LDAP) ou PRESTATAIRE (compte local)
-            $table->string('categorie', 20)->default('AGENT')->after('fonction');
-            // RG-03 : un seul service principal ; null = affectation en attente (RG-11)
-            $table->foreignId('service_id')->nullable()->after('categorie')
+            // RG-03 : un seul service principal ; null = affectation en attente (RG-11),
+            // ou responsable de département (N+2).
+            $table->foreignId('service_id')->nullable()->index()->after('categorie')
                 ->constrained('services')->nullOnDelete();
-        });
-
-        // SFD §3.3 : un utilisateur peut cumuler plusieurs rôles fonctionnels.
-        Schema::create('utilisateurs_roles', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('utilisateur_id')->constrained('utilisateurs')->cascadeOnDelete();
-            $table->foreignId('role_id')->constrained('roles')->cascadeOnDelete();
-            $table->foreignId('created_by')->nullable()->constrained('utilisateurs')->nullOnDelete();
-            $table->timestamps();
-            $table->unique(['utilisateur_id', 'role_id']);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('utilisateurs_roles');
-
         Schema::table('utilisateurs', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('service_id');
-            $table->dropColumn('categorie');
+            $table->dropForeign(['service_id']);
+            $table->dropIndex(['service_id']); // SQLite refuse de supprimer une colonne indexée
+            $table->dropColumn('service_id');
         });
-
         Schema::dropIfExists('services');
         Schema::dropIfExists('departements');
         Schema::dropIfExists('structures');

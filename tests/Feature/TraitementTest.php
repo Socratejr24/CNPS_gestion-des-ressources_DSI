@@ -279,7 +279,12 @@ class TraitementTest extends TestCase
         $demande->refresh();
         $this->assertSame(DemandeStatut::EN_COURS_REGULARISATION, $demande->statut);
         $anomalie = $demande->anomalies()->first();
-        $this->assertSame([['ligne_id' => $ligneEcran, 'quantite' => 1]], $anomalie->lignes);
+        $this->assertSame(
+            [['demande_ligne_id' => $ligneEcran, 'quantite' => 1]],
+            $anomalie->lignes->map(fn ($l) => ['demande_ligne_id' => $l->demande_ligne_id, 'quantite' => $l->quantite])->all(),
+        );
+        // La page de la demande affiche la ressource concernée.
+        $this->actingAs($this->responsable)->get("/demandes/{$demande->id}")->assertOk()->assertSee('Anomalies de réception (1)');
         $this->assertFalse($anomalie->estRegularisee());
 
         // Régularisation par le receveur attitré uniquement (RG-30), sans reprise des validations.

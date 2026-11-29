@@ -5,9 +5,12 @@ namespace App\Models;
 use App\Enums\CategorieUtilisateur;
 use App\Traits\HasAuditFields;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -71,9 +74,15 @@ class User extends Authenticatable
      * Département dont l'utilisateur est le responsable (N+2).
      * Le responsable est rattaché directement à son département, sans service.
      */
-    public function departementDirige(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function departementDirige(): HasOne
     {
         return $this->hasOne(Departement::class, 'responsable_id');
+    }
+
+    /** Services dont l'utilisateur est le chef (N+1). */
+    public function servicesDiriges(): HasMany
+    {
+        return $this->hasMany(Service::class, 'chef_id');
     }
 
     // ------------------------------------------------------------------
@@ -84,11 +93,13 @@ class User extends Authenticatable
     /** Rattaché à un service, ou responsable (N+2) d'un département. */
     public function aUneAffectation(): bool
     {
-        return $this->service_id !== null || $this->departementDirige()->exists();
+        // Relation mise en cache sur l'instance : une seule requête par requête HTTP
+        // pour l'utilisateur connecté (middleware, menu, pages).
+        return $this->service_id !== null || $this->departementDirige !== null;
     }
 
     /** Requête : utilisateurs sans aucun rattachement (ni service, ni département dirigé). */
-    public function scopeSansAffectation(\Illuminate\Database\Eloquent\Builder $requete): \Illuminate\Database\Eloquent\Builder
+    public function scopeSansAffectation(Builder $requete): Builder
     {
         return $requete->whereNull('service_id')->whereDoesntHave('departementDirige');
     }
@@ -134,8 +145,9 @@ class User extends Authenticatable
      */
     public function estValidateur(): bool
     {
-        return Service::where('chef_id', $this->id)->exists()
-            || Departement::where('responsable_id', $this->id)->exists();
+        // Relations mises en cache sur l'instance (appelée par le menu, le tableau de bord
+        // et la page d'une demande pour l'utilisateur connecté).
+        return $this->departementDirige !== null || $this->servicesDiriges->isNotEmpty();
     }
 
     public function estResponsableDeSonDepartement(): bool
