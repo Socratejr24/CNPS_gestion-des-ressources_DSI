@@ -33,9 +33,6 @@ class Permission extends Model
         'description',
         'is_active',
         'slug',
-        'created_by',
-        'updated_by',
-        'deleted_by',
     ];
 
     protected function casts(): array

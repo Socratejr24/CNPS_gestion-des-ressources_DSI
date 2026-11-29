@@ -38,9 +38,6 @@ class Role extends Model
         'libelle',
         'description',
         'is_active',
-        'created_by',
-        'updated_by',
-        'deleted_by',
     ];
 
   protected function casts(): array

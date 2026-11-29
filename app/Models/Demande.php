@@ -35,6 +35,19 @@ class Demande extends Model
 
     protected $attributes = ['statut' => 'BROUILLON'];
 
+    /**
+     * Seul un brouillon peut être supprimé : la cascade en base effacerait sinon
+     * l'historique d'une demande qui a circulé (RG-33).
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Demande $demande) {
+            if ($demande->getOriginal('statut') !== DemandeStatut::BROUILLON) {
+                throw new \App\Exceptions\RegleMetierException('Seule une demande en brouillon peut être supprimée.');
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [

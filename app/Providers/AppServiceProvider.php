@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Services\Ldap\AnnuaireLdap;
 use App\Services\Ldap\FakeAnnuaireLdap;
 use App\Services\Ldap\NativeAnnuaireLdap;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -31,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Hors production, un chargement paresseux de relation sur une collection lève une
+        // exception : les requêtes N+1 sont détectées en développement et par les tests.
+        Model::preventLazyLoading(! $this->app->isProduction());
     }
 }

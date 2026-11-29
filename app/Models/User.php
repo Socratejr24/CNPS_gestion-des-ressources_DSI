@@ -33,9 +33,6 @@ class User extends Authenticatable
         'fonction',
         'categorie',
         'is_active',
-        'created_by',
-        'updated_by',
-        'deleted_by',
     ];
 
     protected $hidden = ['password', 'remember_token'];
