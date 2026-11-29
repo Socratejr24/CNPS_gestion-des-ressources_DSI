@@ -16,7 +16,7 @@ class RegleMetierException extends RuntimeException
 {
     public function render(Request $request): JsonResponse|RedirectResponse
     {
-        if ($request->expectsJson() || $request->is('test-api/*')) {
+        if ($request->expectsJson()) {
             return response()->json(['message' => $this->getMessage()], 409);
         }
 

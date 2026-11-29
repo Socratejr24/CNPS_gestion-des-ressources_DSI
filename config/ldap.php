@@ -24,6 +24,9 @@ return [
     'port' => (int) env('LDAP_PORT', 389),
     'use_ssl' => (bool) env('LDAP_SSL', false),     // ldaps://
     'use_tls' => (bool) env('LDAP_TLS', false),     // StartTLS
+    // En production, sans LDAPS ni StartTLS, la connexion des agents est refusée
+    // (mots de passe en clair sur le réseau). Dérogation volontaire uniquement.
+    'autoriser_sans_chiffrement' => (bool) env('LDAP_AUTORISER_SANS_CHIFFREMENT', false),
     'timeout' => (int) env('LDAP_TIMEOUT', 5),
 
     'base_dn' => env('LDAP_BASE_DN', 'dc=cnps,dc=ci'),

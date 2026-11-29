@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exceptions\RegleMetierException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RoleFormRequest;
 use App\Models\Permission;
@@ -41,7 +40,7 @@ class RoleController extends Controller
 
     public function store(RoleFormRequest $request): RedirectResponse
     {
-        $role = $this->roles->createRole($request->validated() + ['is_active' => true]);
+        $role = $this->roles->creer($request->validated());
 
         return redirect()->route('admin.roles.edit', $role)
             ->with('success', "Rôle « {$role->libelle} » créé. Choisissez maintenant ses permissions.");
@@ -57,13 +56,7 @@ class RoleController extends Controller
 
     public function update(RoleFormRequest $request, Role $role): RedirectResponse
     {
-        $data = $request->validated();
-
-        if ($role->estSysteme() && $data['libelle'] !== $role->libelle) {
-            throw new RegleMetierException("Le rôle « {$role->libelle} » est utilisé par l'application : il ne peut pas être renommé.");
-        }
-
-        $this->roles->updateRole($role->id, $data);
+        $this->roles->modifier($role, $request->validated());
 
         return back()->with('success', 'Rôle mis à jour.');
     }
@@ -75,7 +68,7 @@ class RoleController extends Controller
             'permission_ids.*' => ['integer', 'distinct'],
         ]);
 
-        $this->roles->syncRolePermissions($role->id, $validated['permission_ids'] ?? []);
+        $this->roles->synchroniserPermissions($role, $validated['permission_ids'] ?? []);
 
         return back()->with('success', 'Permissions du rôle mises à jour.');
     }
@@ -83,30 +76,14 @@ class RoleController extends Controller
     public function changerStatut(Request $request, Role $role): RedirectResponse
     {
         $actif = $request->boolean('is_active');
-
-        if (! $actif && $role->estSysteme()) {
-            throw new RegleMetierException("Le rôle « {$role->libelle} » est utilisé par l'application : il ne peut pas être désactivé.");
-        }
-
-        $this->roles->toggleRoleStatus($role->id, $actif);
+        $this->roles->changerStatut($role, $actif);
 
         return back()->with('success', $actif ? 'Rôle activé.' : 'Rôle désactivé.');
     }
 
     public function destroy(Role $role): RedirectResponse
     {
-        if ($role->estSysteme()) {
-            throw new RegleMetierException("Le rôle « {$role->libelle} » est utilisé par l'application : il ne peut pas être supprimé.");
-        }
-
-        $nombre = $role->utilisateurs()->count();
-        if ($nombre > 0) {
-            throw new RegleMetierException(
-                "Impossible de supprimer ce rôle : il est attribué à {$nombre} utilisateur(s). Retirez-le d'abord ou désactivez-le."
-            );
-        }
-
-        $this->roles->deleteRole($role->id);
+        $this->roles->supprimer($role);
 
         return redirect()->route('admin.roles.index')->with('success', "Rôle « {$role->libelle} » supprimé.");
     }

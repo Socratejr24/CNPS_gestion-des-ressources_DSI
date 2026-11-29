@@ -184,7 +184,9 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    // Par défaut, cookie envoyé uniquement en HTTPS en production (application à servir
+    // en HTTPS). SESSION_SECURE_COOKIE=false pour y déroger.
+    'secure' => env('SESSION_SECURE_COOKIE', env('APP_ENV') === 'production'),
 
     /*
     |--------------------------------------------------------------------------

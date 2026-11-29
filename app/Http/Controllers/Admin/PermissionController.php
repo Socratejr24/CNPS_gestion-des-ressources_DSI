@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exceptions\RegleMetierException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PermissionFormRequest;
 use App\Models\Permission;
@@ -28,7 +27,7 @@ class PermissionController extends Controller
 
     public function store(PermissionFormRequest $request): RedirectResponse
     {
-        $permission = $this->permissions->createPermission($request->validated() + ['is_active' => true]);
+        $permission = $this->permissions->creer($request->validated());
 
         return redirect()->route('admin.roles.index', ['onglet' => 'permissions'])
             ->with('success', "Permission « {$permission->libelle} » créée.");
@@ -43,13 +42,7 @@ class PermissionController extends Controller
 
     public function update(PermissionFormRequest $request, Permission $permission): RedirectResponse
     {
-        $data = $request->validated();
-
-        if ($permission->estSysteme() && $data['slug'] !== $permission->slug) {
-            throw new RegleMetierException("La permission « {$permission->slug} » est utilisée par l'application : son slug ne peut pas changer.");
-        }
-
-        $this->permissions->updatePermission($permission->id, $data);
+        $this->permissions->modifier($permission, $request->validated());
 
         return redirect()->route('admin.roles.index', ['onglet' => 'permissions'])
             ->with('success', 'Permission mise à jour.');
@@ -58,20 +51,14 @@ class PermissionController extends Controller
     public function changerStatut(Request $request, Permission $permission): RedirectResponse
     {
         $actif = $request->boolean('is_active');
-        $this->permissions->togglePermissionStatus($permission->id, $actif);
+        $this->permissions->changerStatut($permission, $actif);
 
         return back()->with('success', $actif ? 'Permission activée.' : 'Permission désactivée.');
     }
 
     public function destroy(Permission $permission): RedirectResponse
     {
-        if ($permission->estSysteme()) {
-            throw new RegleMetierException("La permission « {$permission->slug} » est utilisée par l'application : elle ne peut pas être supprimée.");
-        }
-
-        // Retire la permission des rôles avant la suppression (logique) pour ne pas laisser de lien fantôme.
-        $permission->roles()->detach();
-        $this->permissions->deletePermission($permission->id);
+        $this->permissions->supprimer($permission);
 
         return redirect()->route('admin.roles.index', ['onglet' => 'permissions'])
             ->with('success', "Permission « {$permission->libelle} » supprimée.");

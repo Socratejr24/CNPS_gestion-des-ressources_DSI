@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enums\CategorieUtilisateur;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\DeconnecterSiInactif;
 use App\Services\Auth\AuthentificationService;
 use App\Services\Auth\EchecAuthentificationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
@@ -21,20 +23,29 @@ class ConnexionController extends Controller
 
     private const BLOCAGE_SECONDES = 60;
 
+    /**
+     * Plafond d'échecs par adresse IP, tous identifiants confondus : freine le test d'un
+     * mot de passe sur de nombreux comptes. Large, car plusieurs agents peuvent partager
+     * la même adresse derrière un proxy.
+     */
+    private const ECHECS_MAX_PAR_IP = 50;
+
+    private const FENETRE_IP_SECONDES = 900;
+
     public function __construct(private AuthentificationService $authentification) {}
 
     public function create(Request $request)
     {
         // Déconnexion déclenchée par la surveillance d'inactivité du navigateur.
         $messageInactivite = $request->boolean('inactivite')
-            ? str_replace(':minutes', (string) config('session.inactivite', 30), \App\Http\Middleware\DeconnecterSiInactif::MESSAGE)
+            ? str_replace(':minutes', (string) config('session.inactivite', 30), DeconnecterSiInactif::MESSAGE)
             : null;
 
         return view('auth.login', ['messageInactivite' => $messageInactivite]);
     }
 
     /** Signal d'activité envoyé par le navigateur (le middleware met l'horodatage à jour). */
-    public function maintenir(): \Illuminate\Http\Response
+    public function maintenir(): Response
     {
         return response()->noContent();
     }
@@ -54,11 +65,14 @@ class ConnexionController extends Controller
         ]);
 
         $cle = $this->cleLimitation($request, $validated['identifiant']);
+        $cleIp = 'connexion-ip:'.$request->ip();
 
-        if (RateLimiter::tooManyAttempts($cle, self::TENTATIVES_MAX)) {
-            $secondes = RateLimiter::availableIn($cle);
+        foreach ([[$cle, self::TENTATIVES_MAX], [$cleIp, self::ECHECS_MAX_PAR_IP]] as [$cleTestee, $maximum]) {
+            if (RateLimiter::tooManyAttempts($cleTestee, $maximum)) {
+                $secondes = RateLimiter::availableIn($cleTestee);
 
-            return $this->echec($request, "Trop de tentatives. Réessayez dans {$secondes} secondes.", 429);
+                return $this->echec($request, "Trop de tentatives. Réessayez dans {$secondes} secondes.", 429);
+            }
         }
 
         $categorie = $validated['mode'] === 'prestataire'
@@ -71,6 +85,7 @@ class ConnexionController extends Controller
             );
         } catch (EchecAuthentificationException $e) {
             RateLimiter::hit($cle, self::BLOCAGE_SECONDES);
+            RateLimiter::hit($cleIp, self::FENETRE_IP_SECONDES);
             Log::info('Échec de connexion', ['mode' => $validated['mode'], 'identifiant' => $validated['identifiant'], 'ip' => $request->ip()]);
 
             return $this->echec($request, $e->getMessage());
@@ -79,7 +94,7 @@ class ConnexionController extends Controller
         RateLimiter::clear($cle);
         Auth::login($utilisateur);
         $request->session()->regenerate();
-        $request->session()->put(\App\Http\Middleware\DeconnecterSiInactif::CLE, now()->getTimestamp());
+        $request->session()->put(DeconnecterSiInactif::CLE, now()->getTimestamp());
 
         Log::info('Connexion réussie', ['utilisateur_id' => $utilisateur->id, 'ip' => $request->ip()]);
 

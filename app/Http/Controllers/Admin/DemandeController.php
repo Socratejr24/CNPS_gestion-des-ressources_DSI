@@ -59,7 +59,7 @@ class DemandeController extends Controller
 
             $requete->chunk(200, function ($lot) use ($sortie) {
                 foreach ($lot as $d) {
-                    fputcsv($sortie, [
+                    fputcsv($sortie, array_map([self::class, 'celluleCsv'], [
                         $d->reference,
                         $d->objet,
                         $d->demandeur?->nomComplet(),
@@ -75,7 +75,7 @@ class DemandeController extends Controller
                         $d->cloturee_le?->format('d/m/Y H:i'),
                         $d->lignes->map(fn ($l) => $l->ressource->designation.' × '.$l->quantite_demandee
                             .($l->quantite_fournie !== null ? ' (fourni : '.$l->quantite_fournie.')' : ''))->implode(' | '),
-                    ], ';');
+                    ]), ';');
                 }
             });
 
@@ -95,5 +95,21 @@ class DemandeController extends Controller
             'du' => ['nullable', 'date'],
             'au' => ['nullable', 'date', 'after_or_equal:du'],
         ], ['au.after_or_equal' => 'La date de fin doit suivre la date de début.']);
+    }
+
+    /**
+     * Neutralise l'injection de formule : Excel exécute une cellule qui commence par
+     * = + - @ (ou tabulation / retour chariot). L'objet d'une demande ou le nom d'une
+     * application sont saisis par les utilisateurs : on les préfixe d'une apostrophe.
+     */
+    private static function celluleCsv(mixed $valeur): ?string
+    {
+        if ($valeur === null) {
+            return null;
+        }
+
+        $texte = (string) $valeur;
+
+        return $texte !== '' && str_contains("=+-@\t\r", $texte[0]) ? "'".$texte : $texte;
     }
 }

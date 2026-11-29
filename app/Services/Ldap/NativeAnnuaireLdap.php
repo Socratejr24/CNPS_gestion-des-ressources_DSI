@@ -21,6 +21,14 @@ class NativeAnnuaireLdap implements AnnuaireLdap
             return null;
         }
 
+        // En production, le mot de passe Active Directory ne doit pas circuler en clair.
+        if (app()->isProduction() && ! $this->config['use_ssl'] && ! $this->config['use_tls']
+            && ! ($this->config['autoriser_sans_chiffrement'] ?? false)) {
+            Log::critical('LDAP : connexion refusée, ni LDAPS ni StartTLS en production (LDAP_SSL / LDAP_TLS). '
+                .'Dérogation possible avec LDAP_AUTORISER_SANS_CHIFFREMENT=true.');
+            throw new AnnuaireIndisponibleException('Connexion non chiffrée à l\'annuaire refusée en production.');
+        }
+
         if (! function_exists('ldap_connect')) {
             throw new AnnuaireIndisponibleException("L'extension PHP ldap n'est pas activée.");
         }

@@ -1,26 +1,25 @@
 <?php
 
 namespace App\Services\Interfaces;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
-use Illuminate\Database\Eloquent\Collection;
 use App\Models\Role;
 
+/**
+ * Rôles fonctionnels (SFD §3.3). Les rôles système (Role::SYSTEME) ne peuvent être
+ * ni renommés, ni désactivés, ni supprimés.
+ */
 interface IRoleService
 {
-    public function getAllRoles(): Collection;
-    public function getRole(int $id): ?Role;
-    public function createRole(array $data): Role;
-    public function updateRole(int $id, array $data): bool;
-    public function deleteRole(int $id): bool;
-    public function getRoleByLibelle(string $libelle): ?Role;
-    public function toggleRoleStatus(int $id, bool $status): bool;
-    public function searchRoles(string $search): Collection;
-    public function paginateRoles(int $perPage = 10, array $filters = []): LengthAwarePaginator;
+    /** Crée un rôle, ou restaure (vierge) un rôle supprimé qui porte ce libellé. */
+    public function creer(array $data): Role;
 
-    // Gestion des permissions
-    public function assignPermissionsToRole(int $roleId, array $permissionIds): array;
-    public function removePermissionFromRole(int $roleId, int $permissionId): array;
-    public function getRolePermissions(int $roleId): Collection;
-    public function syncRolePermissions(int $roleId, array $permissionIds): ?Role;
+    public function modifier(Role $role, array $data): Role;
+
+    public function changerStatut(Role $role, bool $actif): Role;
+
+    /** Suppression logique ; refusée pour un rôle système ou attribué. */
+    public function supprimer(Role $role): void;
+
+    /** Remplace l'ensemble des permissions du rôle (identifiants inexistants ignorés). */
+    public function synchroniserPermissions(Role $role, array $permissionIds): Role;
 }

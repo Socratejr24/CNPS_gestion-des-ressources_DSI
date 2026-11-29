@@ -2,90 +2,78 @@
 
 namespace App\Services\Implementations;
 
-use App\Services\Interfaces\IRoleService;
-use App\Repositories\Interfaces\IRoleRepository;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Exceptions\RegleMetierException;
+use App\Models\Permission;
 use App\Models\Role;
+use App\Services\Interfaces\IRoleService;
+use Illuminate\Support\Facades\DB;
 
 class RoleService implements IRoleService
 {
-    public function __construct(
-        private IRoleRepository $roleRepository
-    ) {}
-
-    public function getAllRoles(): Collection
+    public function creer(array $data): Role
     {
-        return $this->roleRepository->getAll();
+        $data += ['is_active' => true];
+
+        // Le libellé est unique en base, rôles supprimés compris : un rôle supprimé qui
+        // porte ce libellé est restauré et repart vierge (ni utilisateurs ni permissions).
+        $supprime = Role::onlyTrashed()->where('libelle', $data['libelle'] ?? null)->first();
+        if ($supprime === null) {
+            return Role::create($data);
+        }
+
+        return DB::transaction(function () use ($supprime, $data) {
+            $supprime->restore();
+            $supprime->utilisateurs()->detach();
+            $supprime->permissions()->detach();
+            $supprime->forceFill(['description' => null])->fill($data)->save();
+
+            return $supprime;
+        });
     }
 
-    public function getRole(int $id): ?Role
+    public function modifier(Role $role, array $data): Role
     {
-        return $this->roleRepository->getById($id);
+        if ($role->estSysteme() && isset($data['libelle']) && $data['libelle'] !== $role->libelle) {
+            throw new RegleMetierException("Le rôle « {$role->libelle} » est utilisé par l'application : il ne peut pas être renommé.");
+        }
+
+        $role->update($data);
+
+        return $role;
     }
 
-    public function getRoleByLibelle(string $libelle): ?Role
+    public function changerStatut(Role $role, bool $actif): Role
     {
-        return $this->roleRepository->getByLibelle($libelle);
+        if (! $actif && $role->estSysteme()) {
+            throw new RegleMetierException("Le rôle « {$role->libelle} » est utilisé par l'application : il ne peut pas être désactivé.");
+        }
+
+        $role->update(['is_active' => $actif]);
+
+        return $role;
     }
 
-    public function createRole(array $data): Role
+    public function supprimer(Role $role): void
     {
-        return $this->roleRepository->create($data);
+        if ($role->estSysteme()) {
+            throw new RegleMetierException("Le rôle « {$role->libelle} » est utilisé par l'application : il ne peut pas être supprimé.");
+        }
+
+        $nombre = $role->utilisateurs()->count();
+        if ($nombre > 0) {
+            throw new RegleMetierException(
+                "Impossible de supprimer ce rôle : il est attribué à {$nombre} utilisateur(s). Retirez-le d'abord ou désactivez-le."
+            );
+        }
+
+        $role->delete();
     }
 
-    public function updateRole(int $id, array $data): bool
+    public function synchroniserPermissions(Role $role, array $permissionIds): Role
     {
-        return $this->roleRepository->update($id, $data);
+        $ids = array_values(array_unique(array_map('intval', $permissionIds)));
+        $role->permissions()->sync(Permission::whereIn('id', $ids)->pluck('id')->all());
+
+        return $role->load('permissions');
     }
-
-    public function deleteRole(int $id): bool
-    {
-        return $this->roleRepository->delete($id);
-    }
-
-    public function toggleRoleStatus(int $id, bool $status): bool
-    {
-        return $this->roleRepository->toggleStatus($id, $status);
-    }
-
-    public function searchRoles(string $search): Collection
-    {
-        return $this->roleRepository->search($search);
-    }
-
-    public function paginateRoles(int $perPage = 10, array $filters = []): LengthAwarePaginator
-    {
-        return $this->roleRepository->paginate($perPage, $filters);
-    }
-
-  // Gestion des permissions
-
-        public function assignPermissionsToRole(int $roleId, array $permissionIds): array
-    {
-        // Nettoyage : entiers uniques uniquement
-        $permissionIds = array_values(array_unique(array_map('intval', $permissionIds)));
-
-        return $this->roleRepository->assignPermissions($roleId, $permissionIds);
-    }
-
-
-   public function removePermissionFromRole(int $roleId, int $permissionId): array
-    {
-        return $this->roleRepository->removePermission($roleId, $permissionId);
-    }
-
-    public function getRolePermissions(int $roleId): Collection
-    {
-        return $this->roleRepository->getPermissions($roleId);
-    }
-
-    public function syncRolePermissions(int $roleId, array $permissionIds): ?Role
-    {
-        $permissionIds = array_values(array_unique(array_map('intval', $permissionIds)));
-
-        return $this->roleRepository->syncPermissions($roleId, $permissionIds);
-    }
-
-
 }

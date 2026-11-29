@@ -2,60 +2,61 @@
 
 namespace App\Services\Implementations;
 
-use App\Services\Interfaces\IPermissionService;
-use App\Repositories\Interfaces\IPermissionRepository;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Exceptions\RegleMetierException;
 use App\Models\Permission;
+use App\Services\Interfaces\IPermissionService;
+use Illuminate\Support\Facades\DB;
 
 class PermissionService implements IPermissionService
 {
-    public function __construct(
-        private IPermissionRepository $permissionRepository
-    ) {}
-
-    public function getAllPermissions(): Collection
+    public function creer(array $data): Permission
     {
-        return $this->permissionRepository->getAll();
+        $data += ['is_active' => true];
+
+        // Le slug est unique en base, permissions supprimées comprises : une permission
+        // supprimée qui porte ce slug est restaurée et repart vierge (rattachée à aucun rôle).
+        $supprimee = Permission::onlyTrashed()->where('slug', $data['slug'] ?? null)->first();
+        if ($supprimee === null) {
+            return Permission::create($data);
+        }
+
+        return DB::transaction(function () use ($supprimee, $data) {
+            $supprimee->restore();
+            $supprimee->roles()->detach();
+            $supprimee->forceFill(['description' => null])->fill($data)->save();
+
+            return $supprimee;
+        });
     }
 
-    public function getPermission(int $id): ?Permission
+    public function modifier(Permission $permission, array $data): Permission
     {
-        return $this->permissionRepository->getById($id);
+        if ($permission->estSysteme() && isset($data['slug']) && $data['slug'] !== $permission->slug) {
+            throw new RegleMetierException("La permission « {$permission->slug} » est utilisée par l'application : son slug ne peut pas changer.");
+        }
+
+        $permission->update($data);
+
+        return $permission;
     }
 
-    public function getPermissionBySlug(string $slug): ?Permission
+    public function changerStatut(Permission $permission, bool $actif): Permission
     {
-        return $this->permissionRepository->getBySlug($slug);
+        $permission->update(['is_active' => $actif]);
+
+        return $permission;
     }
 
-    public function createPermission(array $data): Permission
+    public function supprimer(Permission $permission): void
     {
-        return $this->permissionRepository->create($data);
-    }
+        if ($permission->estSysteme()) {
+            throw new RegleMetierException("La permission « {$permission->slug} » est utilisée par l'application : elle ne peut pas être supprimée.");
+        }
 
-    public function updatePermission(int $id, array $data): bool
-    {
-        return $this->permissionRepository->update($id, $data);
-    }
-
-    public function deletePermission(int $id): bool
-    {
-        return $this->permissionRepository->delete($id);
-    }
-
-    public function togglePermissionStatus(int $id, bool $status): bool
-    {
-        return $this->permissionRepository->toggleStatus($id, $status);
-    }
-
-    public function searchPermissions(string $search): Collection
-    {
-        return $this->permissionRepository->search($search);
-    }
-
-    public function paginatePermissions(int $perPage = 10, array $filters = []): LengthAwarePaginator
-    {
-        return $this->permissionRepository->paginate($perPage, $filters);
+        DB::transaction(function () use ($permission) {
+            // Pas de lien fantôme vers une permission supprimée.
+            $permission->roles()->detach();
+            $permission->delete();
+        });
     }
 }
