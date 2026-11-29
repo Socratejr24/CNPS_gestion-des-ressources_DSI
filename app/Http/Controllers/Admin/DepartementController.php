@@ -41,10 +41,13 @@ class DepartementController extends Controller
             'departement' => $departement,
             'structures' => $this->structures($departement->structure_id),
             'structureParDefaut' => null,
-            // RG-16 : le N+2 doit être affecté à un service du département.
+            // Le N+2 est rattaché directement au département : candidats actifs sans service
+            // et ne dirigeant pas déjà un autre département (le titulaire actuel reste proposé).
             'candidats' => User::where('is_active', true)
-                ->whereHas('service', fn ($q) => $q->where('departement_id', $departement->id))
-                ->with('service')
+                ->whereNull('service_id')
+                ->where(fn ($q) => $q
+                    ->whereDoesntHave('departementDirige')
+                    ->orWhereKey($departement->responsable_id))
                 ->orderBy('nom')->orderBy('prenom')
                 ->get(),
         ]);

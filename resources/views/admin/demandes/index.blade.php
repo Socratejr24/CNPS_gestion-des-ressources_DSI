@@ -96,7 +96,7 @@
                     </td>
                     <td>
                         <span class="adm-cell-main">{{ $demande->demandeur->nomComplet() }}</span>
-                        <span class="adm-cell-sub">{{ $demande->serviceDemandeur?->libelle }}@if($demande->serviceDemandeur?->departement) · {{ $demande->serviceDemandeur->departement->libelle }}@endif</span>
+                        <span class="adm-cell-sub">{{ $demande->libelleRattachementDemandeur() }}</span>
                     </td>
                     <td>
                         <span class="adm-cell-main">{{ $demande->libelleDestination() }}</span>

@@ -54,7 +54,7 @@
                     </td>
                     <td>
                         <span class="adm-cell-main">{{ $demande->demandeur->nomComplet() }}</span>
-                        <span class="adm-cell-sub">{{ $demande->serviceDemandeur?->libelle }}</span>
+                        <span class="adm-cell-sub">{{ $demande->libelleRattachementDemandeur() }}</span>
                     </td>
                     <td>@include('demandes.partials.statut', ['statut' => $demande->statut])</td>
                     <td>

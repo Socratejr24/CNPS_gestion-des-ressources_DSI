@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RessourceRequest;
+use App\Models\CategorieRessource;
 use App\Models\Ressource;
 use App\Services\Interfaces\IReferentielService;
 use Illuminate\Http\RedirectResponse;
@@ -22,18 +23,18 @@ class RessourceController extends Controller
     {
         $filtres = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'categorie' => ['nullable', 'string', 'max:100'],
+            'categorie_id' => ['nullable', 'integer'],
             'statut' => ['nullable', Rule::in(['actif', 'inactif'])],
         ]);
 
         return view('admin.ressources.index', [
             'ressources' => $this->referentiels->listerRessources($filtres),
-            'categories' => $this->referentiels->categories(),
+            'categories' => CategorieRessource::orderBy('libelle')->get(),
             'filtres' => $filtres,
             'compteurs' => [
                 'total' => Ressource::count(),
                 'actives' => Ressource::where('is_active', true)->count(),
-                'categories' => Ressource::distinct()->count('categorie'),
+                'categories' => CategorieRessource::where('is_active', true)->count(),
             ],
         ]);
     }
@@ -42,7 +43,7 @@ class RessourceController extends Controller
     {
         return view('admin.ressources.form', [
             'ressource' => null,
-            'categories' => $this->referentiels->categories(),
+            'categories' => $this->referentiels->categoriesActives(),
         ]);
     }
 
@@ -58,7 +59,7 @@ class RessourceController extends Controller
     {
         return view('admin.ressources.form', [
             'ressource' => $ressource,
-            'categories' => $this->referentiels->categories(),
+            'categories' => $this->referentiels->categoriesActives($ressource->categorie_id),
         ]);
     }
 

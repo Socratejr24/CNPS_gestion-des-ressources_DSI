@@ -35,7 +35,7 @@ class OrganisationController extends Controller
                 'services' => Service::where('is_active', true)->count(),
                 'sans_responsable' => Departement::where('is_active', true)->whereNull('responsable_id')->count(),
                 'sans_chef' => Service::where('is_active', true)->whereNull('chef_id')->count(),
-                'sans_affectation' => User::where('is_active', true)->whereNull('service_id')->count(),
+                'sans_affectation' => User::where('is_active', true)->sansAffectation()->count(),
             ],
         ]);
     }

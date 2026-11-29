@@ -141,6 +141,12 @@
                             <div><dt>Département</dt><dd>{{ $utilisateur->service->departement?->libelle ?? '—' }}</dd></div>
                             <div><dt>Service</dt><dd>{{ $utilisateur->service->libelle }}</dd></div>
                         </dl>
+                    @elseif($utilisateur->departementDirige)
+                        <dl class="adm-dl adm-dl--stack">
+                            <div><dt>Structure</dt><dd>{{ $utilisateur->departementDirige->structure?->libelle ?? '—' }}</dd></div>
+                            <div><dt>Département</dt><dd>{{ $utilisateur->departementDirige->libelle }}</dd></div>
+                            <div><dt>Service</dt><dd>Aucun : responsable du département (N+2)</dd></div>
+                        </dl>
                     @else
                         <p class="adm-note adm-note--warning">
                             <x-icon name="alert-triangle" size="sm" />
@@ -148,6 +154,13 @@
                         </p>
                     @endif
 
+                    @if($utilisateur->departementDirige)
+                        <p class="form-hint">
+                            Un responsable de département est rattaché directement à son département et n'appartient à aucun service.
+                            Pour l'affecter à un service, retirez d'abord sa désignation de responsable dans
+                            <a href="{{ route('admin.organisation.departements.edit', $utilisateur->departementDirige) }}">la fiche du département</a>.
+                        </p>
+                    @else
                     <form method="POST" action="{{ route('admin.utilisateurs.affectation', $utilisateur) }}" class="adm-inline-form">
                         @csrf
                         @method('PUT')
@@ -167,6 +180,7 @@
                         @endif
                         <x-button type="submit" size="sm" icon="check" block>Enregistrer l'affectation</x-button>
                     </form>
+                    @endif
                 </div>
             </section>
 

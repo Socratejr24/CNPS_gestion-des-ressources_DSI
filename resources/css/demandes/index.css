@@ -881,3 +881,6 @@ a.adm-tab { text-decoration: none; }
 .dem-anomalie--reglee { border-color: #e2e5f0; background: #ffffff; }
 .dem-anomalie__titre { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #1b2140; }
 .dem-anomalie__ressources { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.4rem 0 0; }
+
+/* Lien « ajouter une application » sous la liste */
+.dem-lien-ajout { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: -0.4rem; padding: 0; border: 0; background: none; cursor: pointer; color: #27357e; }

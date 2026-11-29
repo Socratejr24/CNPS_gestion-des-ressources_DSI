@@ -48,7 +48,7 @@ class TraitementTest extends TestCase
 
         $departement = Departement::factory()->create();
         $service = Service::factory()->create(['departement_id' => $departement->id]);
-        $this->responsable = $this->membre($service, 'Responsable');
+        $this->responsable = $this->membre(null, 'Responsable');
         $departement->forceFill(['responsable_id' => $this->responsable->id])->save();
 
         $this->support = Service::factory()->create(['libelle' => 'Support']);
@@ -60,9 +60,10 @@ class TraitementTest extends TestCase
         $this->ecran = Ressource::factory()->create(['designation' => 'Écran 24']);
     }
 
-    private function membre(Service $service, string $nom, bool $receveur = false): User
+    /** $service null : responsable de département (N+2), rattaché à aucun service. */
+    private function membre(?Service $service, string $nom, bool $receveur = false): User
     {
-        $user = User::factory()->create(['service_id' => $service->id, 'nom' => $nom]);
+        $user = User::factory()->create(['service_id' => $service?->id, 'nom' => $nom]);
         $user->roles()->attach($this->demandeurRole);
         if ($receveur) {
             $user->roles()->attach($this->receveurRole);

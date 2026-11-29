@@ -119,8 +119,8 @@
                             <p class="form-hint">Réactivez le département pour désigner un responsable.</p>
                         @elseif($candidats->isEmpty())
                             <p class="form-hint">
-                                Le responsable doit être affecté à un service de ce département.
-                                Aucun utilisateur actif ne l'est encore.
+                                Le responsable est rattaché directement au département et n'appartient à aucun service.
+                                Aucun utilisateur actif sans service n'est disponible : retirez d'abord l'affectation de la personne à désigner.
                             </p>
                         @endif
 
@@ -133,11 +133,14 @@
                                     <option value="">— Aucun responsable —</option>
                                     @foreach($candidats as $candidat)
                                         <option value="{{ $candidat->id }}" @selected($departement->responsable_id === $candidat->id)>
-                                            {{ $candidat->nomComplet() }} · {{ $candidat->service->libelle }}
+                                            {{ $candidat->nomComplet() }}@if($candidat->fonction) · {{ $candidat->fonction }}@endif
                                         </option>
                                     @endforeach
                                 </select>
-                                <p class="form-hint">Seuls les utilisateurs actifs affectés à un service du département sont proposés.</p>
+                                <p class="form-hint">
+                                    Le responsable (N+2) est rattaché directement au département, sans service.
+                                    Seuls les utilisateurs actifs sans service, et ne dirigeant pas déjà un autre département, sont proposés.
+                                </p>
                                 <x-button type="submit" size="sm" icon="check" block>Enregistrer</x-button>
                             </form>
                         @endif

@@ -34,8 +34,8 @@ if (! function_exists('current_user')) {
             ];
         }
 
-        $user->loadMissing(['service.departement.structure', 'roles']);
-        $departement = $user->service?->departement;
+        $user->loadMissing(['service.departement.structure', 'departementDirige.structure', 'roles']);
+        $departement = $user->departement(); // service du demandeur, ou département dirigé (N+2)
 
         return (object) [
             'id' => $user->id,
@@ -49,7 +49,10 @@ if (! function_exists('current_user')) {
             'structure' => $departement?->structure?->libelle ?? '—',
             'departement' => $departement?->libelle ?? '—',
             // L'administrateur est dispensé d'affectation (RG-11) : pas de « en attente » pour lui.
-            'service' => $user->service?->libelle ?? ($user->estAdministrateur() ? 'Administrateur' : 'Affectation en attente'),
+            // Un N+2 est rattaché à son département, sans service.
+            'service' => $user->service?->libelle
+                ?? ($user->departementDirige ? 'Responsable du département'
+                    : ($user->estAdministrateur() ? 'Administrateur' : 'Affectation en attente')),
             'roles' => $user->roles->where('is_active', true)->pluck('libelle')->values()->all(),
         ];
     }

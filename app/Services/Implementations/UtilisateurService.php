@@ -13,7 +13,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class UtilisateurService implements IUtilisateurService
 {
-    private const RELATIONS = ['service.departement.structure', 'roles'];
+    private const RELATIONS = ['service.departement.structure', 'departementDirige.structure', 'roles'];
 
     public function lister(int $perPage = 15, array $filters = []): LengthAwarePaginator
     {
@@ -30,7 +30,7 @@ class UtilisateurService implements IUtilisateurService
             ->when($filters['categorie'] ?? null, fn ($q, $c) => $q->where('categorie', $c))
             ->when($filters['service_id'] ?? null, fn ($q, $id) => $q->where('service_id', $id))
             ->when(isset($filters['is_active']), fn ($q) => $q->where('is_active', (bool) $filters['is_active']))
-            ->when($filters['sans_affectation'] ?? false, fn ($q) => $q->whereNull('service_id'))
+            ->when($filters['sans_affectation'] ?? false, fn ($q) => $q->sansAffectation())
             ->orderBy('nom')
             ->orderBy('prenom')
             ->paginate($perPage);

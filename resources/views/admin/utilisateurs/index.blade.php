@@ -123,6 +123,9 @@
                         @if($u->service)
                             <span class="adm-cell-main">{{ $u->service->libelle }}</span>
                             <span class="adm-cell-sub">{{ $u->service->departement?->libelle }}</span>
+                        @elseif($u->departementDirige)
+                            <span class="adm-cell-main">{{ $u->departementDirige->libelle }}</span>
+                            <span class="adm-cell-sub">Responsable du département (N+2)</span>
                         @else
                             <x-badge state="attente" size="sm">En attente</x-badge>
                         @endif
@@ -152,27 +155,7 @@
             @endforeach
         </x-table>
 
-        @if($utilisateurs->hasPages())
-            <div class="adm-pagination">
-                <span>
-                    <strong>{{ $utilisateurs->firstItem() }}–{{ $utilisateurs->lastItem() }}</strong>
-                    sur <strong>{{ $utilisateurs->total() }}</strong>
-                </span>
-                <div class="adm-pagination__nav">
-                    @if($utilisateurs->onFirstPage())
-                        <span class="adm-icon-btn adm-icon-btn--off"><x-icon name="chevron-left" size="sm" /></span>
-                    @else
-                        <a href="{{ $utilisateurs->previousPageUrl() }}" class="adm-icon-btn" title="Page précédente"><x-icon name="chevron-left" size="sm" /></a>
-                    @endif
-                    <span>Page {{ $utilisateurs->currentPage() }} / {{ $utilisateurs->lastPage() }}</span>
-                    @if($utilisateurs->hasMorePages())
-                        <a href="{{ $utilisateurs->nextPageUrl() }}" class="adm-icon-btn" title="Page suivante"><x-icon name="chevron-right" size="sm" /></a>
-                    @else
-                        <span class="adm-icon-btn adm-icon-btn--off"><x-icon name="chevron-right" size="sm" /></span>
-                    @endif
-                </div>
-            </div>
-        @endif
+        @include('admin.partials.pagination', ['pages' => $utilisateurs])
     </div>
 </div>
 @endsection

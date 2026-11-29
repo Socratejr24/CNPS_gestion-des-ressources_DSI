@@ -70,13 +70,30 @@ class User extends Authenticatable
             ->withTimestamps();
     }
 
+    /**
+     * Département dont l'utilisateur est le responsable (N+2).
+     * Le responsable est rattaché directement à son département, sans service.
+     */
+    public function departementDirige(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Departement::class, 'responsable_id');
+    }
+
     // ------------------------------------------------------------------
-    // Organisation (RG-04 : département et structure déduits du service)
+    // Organisation (RG-04 : département et structure déduits du service,
+    // ou du département dirigé pour un responsable N+2)
     // ------------------------------------------------------------------
 
+    /** Rattaché à un service, ou responsable (N+2) d'un département. */
     public function aUneAffectation(): bool
     {
-        return $this->service_id !== null;
+        return $this->service_id !== null || $this->departementDirige()->exists();
+    }
+
+    /** Requête : utilisateurs sans aucun rattachement (ni service, ni département dirigé). */
+    public function scopeSansAffectation(\Illuminate\Database\Eloquent\Builder $requete): \Illuminate\Database\Eloquent\Builder
+    {
+        return $requete->whereNull('service_id')->whereDoesntHave('departementDirige');
     }
 
     /**
@@ -90,7 +107,7 @@ class User extends Authenticatable
 
     public function departement(): ?Departement
     {
-        return $this->service?->departement;
+        return $this->service?->departement ?? $this->departementDirige;
     }
 
     public function structure(): ?Structure
@@ -126,9 +143,7 @@ class User extends Authenticatable
 
     public function estResponsableDeSonDepartement(): bool
     {
-        $departement = $this->departement();
-
-        return $departement !== null && $departement->responsable_id === $this->id;
+        return $this->departementDirige !== null;
     }
 
     // ------------------------------------------------------------------

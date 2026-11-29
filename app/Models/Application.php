@@ -23,4 +23,10 @@ class Application extends Model
     {
         return ['is_active' => 'boolean'];
     }
+
+    /** Utilisateur qui a ajouté l'application au catalogue. */
+    public function createur(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
 }

@@ -208,10 +208,16 @@ class AdministrationOrganisationTest extends TestCase
     {
         $service = Service::factory()->create();
         $departement = $service->departement;
-        $agent = User::factory()->create(['service_id' => $service->id]);
+        // Le responsable N+2 n'appartient à aucun service : seuls les utilisateurs sans service sont proposés.
+        $agent = User::factory()->create(['service_id' => null]);
+        $membreDUnService = User::factory()->create(['service_id' => $service->id]);
 
         $this->admin()->get("/admin/organisation/departements/{$departement->id}/modifier")
-            ->assertOk()->assertSee($agent->nomComplet());
+            ->assertOk()->assertSee($agent->nomComplet())->assertDontSee($membreDUnService->nomComplet());
+
+        $this->admin()->from("/admin/organisation/departements/{$departement->id}/modifier")
+            ->put("/admin/organisation/departements/{$departement->id}/responsable", ['utilisateur_id' => $membreDUnService->id])
+            ->assertSessionHasErrors('regle_metier');
 
         $this->admin()->from("/admin/organisation/departements/{$departement->id}/modifier")
             ->put("/admin/organisation/departements/{$departement->id}/responsable", ['utilisateur_id' => $agent->id])

@@ -33,11 +33,11 @@
     <div class="adm-tabs" role="tablist">
         <button type="button" role="tab" class="adm-tab" :class="onglet === 'roles' && 'adm-tab--active'"
                 :aria-selected="onglet === 'roles'" @click="onglet = 'roles'">
-            <x-icon name="shield" size="sm" /> Rôles <span class="adm-tab__count">{{ $roles->count() }}</span>
+            <x-icon name="shield" size="sm" /> Rôles <span class="adm-tab__count">{{ $roles->total() }}</span>
         </button>
         <button type="button" role="tab" class="adm-tab" :class="onglet === 'permissions' && 'adm-tab--active'"
                 :aria-selected="onglet === 'permissions'" @click="onglet = 'permissions'">
-            <x-icon name="lock" size="sm" /> Permissions <span class="adm-tab__count">{{ $permissions->count() }}</span>
+            <x-icon name="lock" size="sm" /> Permissions <span class="adm-tab__count">{{ $permissions->total() }}</span>
         </button>
     </div>
 
@@ -68,6 +68,7 @@
                 </tr>
             @endforeach
         </x-table>
+        @include('admin.partials.pagination', ['pages' => $roles])
     </div>
 
     {{-- ===== PERMISSIONS ===== --}}
@@ -104,6 +105,7 @@
                 </tr>
             @endforeach
         </x-table>
+        @include('admin.partials.pagination', ['pages' => $permissions])
     </div>
 </div>
 @endsection

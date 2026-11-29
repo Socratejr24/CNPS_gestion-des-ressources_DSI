@@ -146,26 +146,41 @@ class OrganisationTest extends TestCase
             ->assertOk()->assertJsonPath('data.chef', null);
     }
 
-    public function test_responsable_doit_appartenir_a_un_service_du_departement(): void
+    public function test_responsable_de_departement_sans_service(): void
     {
         $service = Service::factory()->create();
         $membre = $this->utilisateurDans($service);
-        $externe = $this->utilisateurDans(Service::factory()->create());
+        $sansService = User::factory()->create(['service_id' => null]);
 
-        $this->putJson("/test-api/departements/{$service->departement_id}/responsable", ['utilisateur_id' => $externe->id])
+        // Un utilisateur rattaché à un service ne peut pas être N+2.
+        $this->putJson("/test-api/departements/{$service->departement_id}/responsable", ['utilisateur_id' => $membre->id])
             ->assertStatus(409);
 
-        $this->putJson("/test-api/departements/{$service->departement_id}/responsable", ['utilisateur_id' => $membre->id])
-            ->assertOk()->assertJsonPath('data.responsable.id', $membre->id);
+        $this->putJson("/test-api/departements/{$service->departement_id}/responsable", ['utilisateur_id' => $sansService->id])
+            ->assertOk()->assertJsonPath('data.responsable.id', $sansService->id);
 
-        $this->assertTrue($membre->fresh()->estResponsableDeSonDepartement());
+        $responsable = $sansService->fresh();
+        $this->assertTrue($responsable->estResponsableDeSonDepartement());
+        $this->assertTrue($responsable->aUneAffectation());
+        $this->assertTrue($responsable->departement()->is($service->departement));
+        $this->assertNull($responsable->service_id);
+    }
+
+    public function test_un_responsable_ne_dirige_qu_un_seul_departement(): void
+    {
+        $responsable = User::factory()->create(['service_id' => null]);
+        Departement::factory()->create(['responsable_id' => $responsable->id]);
+        $autre = Departement::factory()->create();
+
+        $this->putJson("/test-api/departements/{$autre->id}/responsable", ['utilisateur_id' => $responsable->id])
+            ->assertStatus(409);
     }
 
     public function test_n1_et_n2_du_demandeur_sont_deduits_de_son_service(): void
     {
         $service = Service::factory()->create();
         $chef = $this->utilisateurDans($service);
-        $responsable = $this->utilisateurDans($service);
+        $responsable = User::factory()->create(['service_id' => null]);
         $agent = $this->utilisateurDans($service);
         $service->forceFill(['chef_id' => $chef->id])->save();
         $service->departement->forceFill(['responsable_id' => $responsable->id])->save();
@@ -223,18 +238,16 @@ class OrganisationTest extends TestCase
             ->assertStatus(409);
     }
 
-    public function test_responsable_peut_changer_de_service_dans_son_departement_seulement(): void
+    public function test_affectation_a_un_service_refusee_pour_un_responsable_de_departement(): void
     {
         $service = Service::factory()->create();
-        $memeDepartement = Service::factory()->create(['departement_id' => $service->departement_id]);
-        $responsable = $this->utilisateurDans($service);
+        $responsable = User::factory()->create(['service_id' => null]);
         $service->departement->forceFill(['responsable_id' => $responsable->id])->save();
 
-        $this->putJson("/test-api/utilisateurs/{$responsable->id}/affectation", ['service_id' => $memeDepartement->id])
-            ->assertOk();
-
-        $this->putJson("/test-api/utilisateurs/{$responsable->id}/affectation", ['service_id' => Service::factory()->create()->id])
+        $this->putJson("/test-api/utilisateurs/{$responsable->id}/affectation", ['service_id' => $service->id])
             ->assertStatus(409);
+
+        $this->assertNull($responsable->fresh()->service_id);
     }
 
     // ------------------------------------------------------------------
@@ -289,6 +302,7 @@ class OrganisationTest extends TestCase
         $kouassi = User::where('email', 'kouassi.adou@cnps.ci')->first();
         $this->assertSame('koffi.aya@cnps.ci', $kouassi->chefDeService()->email);
         $this->assertSame('konan.yao@cnps.ci', $kouassi->responsableDepartement()->email);
+        $this->assertNull(User::where('email', 'konan.yao@cnps.ci')->first()->service_id);
         $this->assertTrue(User::where('email', 'admin@cnps.ci')->first()->estAdministrateur());
     }
 }

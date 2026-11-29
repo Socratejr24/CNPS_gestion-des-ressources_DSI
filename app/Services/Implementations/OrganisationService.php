@@ -104,8 +104,9 @@ class OrganisationService implements IOrganisationService
 
     /**
      * Désigne (ou retire avec null) le N+2 (RG-06, RG-16).
-     * Le responsable doit appartenir à un service du département pour que
-     * le circuit de validation reste cohérent.
+     *
+     * Le responsable de département est rattaché directement à son département :
+     * il n'appartient à aucun service, et ne dirige qu'un seul département.
      */
     public function designerResponsable(Departement $departement, ?User $utilisateur): Departement
     {
@@ -113,9 +114,17 @@ class OrganisationService implements IOrganisationService
             $this->exigerActif($departement, 'Le département');
             $this->exigerUtilisateurActif($utilisateur);
 
-            if ($utilisateur->service?->departement_id !== $departement->id) {
+            if ($utilisateur->service_id !== null) {
                 throw new RegleMetierException(
-                    'Le responsable doit être affecté à un service de ce département.'
+                    "Le responsable d'un département n'est rattaché à aucun service : retirez d'abord l'affectation de "
+                    .$utilisateur->nomComplet().' (service « '.($utilisateur->service?->libelle ?? '—').' »).'
+                );
+            }
+
+            $autre = Departement::where('responsable_id', $utilisateur->id)->whereKeyNot($departement->id)->first();
+            if ($autre) {
+                throw new RegleMetierException(
+                    "{$utilisateur->nomComplet()} est déjà responsable du département « {$autre->libelle} »."
                 );
             }
         }
@@ -154,14 +163,6 @@ class OrganisationService implements IOrganisationService
 
         if (isset($data['departement_id']) && (int) $data['departement_id'] !== $service->departement_id) {
             $this->exigerActif(Departement::findOrFail($data['departement_id']), 'Le département');
-
-            // Le responsable de l'ancien département sortirait de son département.
-            $responsableId = $service->departement->responsable_id;
-            if ($responsableId && $service->utilisateurs()->whereKey($responsableId)->exists()) {
-                throw new RegleMetierException(
-                    'Impossible de déplacer ce service : il contient le responsable de son département actuel.'
-                );
-            }
         }
 
         $service->update($data);
@@ -232,10 +233,12 @@ class OrganisationService implements IOrganisationService
                 );
             }
 
+            // Un responsable de département (N+2) est rattaché à son département, jamais à un service.
             $departementDirige = Departement::where('responsable_id', $utilisateur->id)->first();
-            if ($departementDirige && $service?->departement_id !== $departementDirige->id) {
+            if ($departementDirige && $service !== null) {
                 throw new RegleMetierException(
-                    "L'utilisateur est responsable du département « {$departementDirige->libelle} » : retirez d'abord cette responsabilité."
+                    "L'utilisateur est responsable du département « {$departementDirige->libelle} » : "
+                    .'un responsable de département n\'est rattaché à aucun service. Retirez d\'abord cette responsabilité.'
                 );
             }
 

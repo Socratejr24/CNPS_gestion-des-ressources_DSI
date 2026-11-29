@@ -3,19 +3,23 @@
 namespace App\Services\Interfaces;
 
 use App\Models\Application;
+use App\Models\CategorieRessource;
 use App\Models\Ressource;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 /**
- * Référentiels des demandes (SFD §4 et §5), gérés par l'administrateur.
+ * Référentiels des demandes (SFD §4 et §5).
+ *
+ * Applications : gérées par tous les utilisateurs connectés (catalogue commun).
+ * Catégories et ressources : gérées par l'administrateur.
  */
 interface IReferentielService
 {
     // Applications ------------------------------------------------------
 
-    /** Filtres : q (recherche), statut (actif|inactif). */
-    public function listerApplications(array $filtres = [], int $parPage = 15): LengthAwarePaginator;
+    /** Filtres : q (recherche), statut (actif|inactif), miennes (bool, créées par $auteurId). */
+    public function listerApplications(array $filtres = [], int $parPage = 15, ?int $auteurId = null): LengthAwarePaginator;
 
     public function creerApplication(array $data): Application;
 
@@ -26,9 +30,23 @@ interface IReferentielService
     /** Applications proposées dans le formulaire de demande. */
     public function applicationsActives(): Collection;
 
+    // Catégories de ressources -----------------------------------------
+
+    /** Filtres : q (recherche), statut (actif|inactif). */
+    public function listerCategories(array $filtres = [], int $parPage = 15): LengthAwarePaginator;
+
+    public function creerCategorie(array $data): CategorieRessource;
+
+    public function modifierCategorie(CategorieRessource $categorie, array $data): CategorieRessource;
+
+    public function changerStatutCategorie(CategorieRessource $categorie, bool $actif): CategorieRessource;
+
+    /** Catégories proposées dans le formulaire de ressource (actives, plus l'actuelle si elle est désactivée). */
+    public function categoriesActives(?int $inclure = null): Collection;
+
     // Ressources --------------------------------------------------------
 
-    /** Filtres : q (recherche), categorie, statut (actif|inactif). */
+    /** Filtres : q (recherche), categorie_id, statut (actif|inactif). */
     public function listerRessources(array $filtres = [], int $parPage = 15): LengthAwarePaginator;
 
     public function creerRessource(array $data): Ressource;
@@ -37,9 +55,6 @@ interface IReferentielService
 
     public function changerStatutRessource(Ressource $ressource, bool $actif): Ressource;
 
-    /** Ressources proposées dans le formulaire de demande, triées par catégorie. */
+    /** Ressources proposées dans le formulaire de demande (catégorie chargée, triées par catégorie). */
     public function ressourcesActives(): Collection;
-
-    /** Catégories déjà utilisées (pour les suggestions et les filtres). */
-    public function categories(): Collection;
 }

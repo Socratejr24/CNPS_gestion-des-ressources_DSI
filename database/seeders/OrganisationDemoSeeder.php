@@ -54,7 +54,8 @@ class OrganisationDemoSeeder extends Seeder
                 // Les agents s'authentifieront via LDAP : pas de mot de passe local.
                 'password' => $categorie === 'AGENT' ? null : 'password',
             ]));
-            $user->forceFill(['service_id' => $devIt->id])->save();
+            // Le responsable de département (N+2) est rattaché à son département, sans service.
+            $user->forceFill(['service_id' => $email === 'konan.yao@cnps.ci' ? null : $devIt->id])->save();
             $user->roles()->syncWithoutDetaching(collect($libellesRoles)->map(fn ($l) => $roles[$l]));
             $utilisateurs[$email] = $user;
         }

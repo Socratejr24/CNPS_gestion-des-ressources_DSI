@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 
 class ValidationService implements IValidationService
 {
-    private const RELATIONS = ['demandeur', 'serviceDemandeur', 'application'];
+    private const RELATIONS = ['demandeur', 'serviceDemandeur', 'departementDemandeur', 'application'];
 
     // ==================================================================
     // Listes

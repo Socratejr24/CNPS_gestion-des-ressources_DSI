@@ -44,7 +44,7 @@ class NotificationsEtTableauDeBordTest extends TestCase
         $service = Service::factory()->create(['departement_id' => $departement->id]);
         $this->agent = $this->membre($service, 'Agent');
         $this->chef = $this->membre($service, 'Chef');
-        $this->responsable = $this->membre($service, 'Responsable');
+        $this->responsable = $this->membre(null, 'Responsable');
         $service->forceFill(['chef_id' => $this->chef->id])->save();
         $departement->forceFill(['responsable_id' => $this->responsable->id])->save();
 
@@ -53,9 +53,10 @@ class NotificationsEtTableauDeBordTest extends TestCase
         $this->receveur->roles()->attach($receveurRole);
     }
 
-    private function membre(Service $service, string $nom): User
+    /** $service null : responsable de département (N+2), rattaché à aucun service. */
+    private function membre(?Service $service, string $nom): User
     {
-        $user = User::factory()->create(['service_id' => $service->id, 'nom' => $nom]);
+        $user = User::factory()->create(['service_id' => $service?->id, 'nom' => $nom]);
         $user->roles()->attach($this->demandeurRole);
 
         return $user;

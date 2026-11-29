@@ -41,10 +41,10 @@
     <form method="GET" action="{{ route('admin.ressources.index') }}" class="adm-filters">
         <input type="search" name="q" value="{{ $filtres['q'] ?? '' }}" placeholder="Référence, désignation ou description…"
                class="adm-filters__search" aria-label="Rechercher">
-        <select name="categorie" class="adm-filters__select" aria-label="Catégorie">
+        <select name="categorie_id" class="adm-filters__select" aria-label="Catégorie">
             <option value="">Toutes catégories</option>
             @foreach($categories as $categorie)
-                <option value="{{ $categorie }}" @selected(($filtres['categorie'] ?? '') === $categorie)>{{ $categorie }}</option>
+                <option value="{{ $categorie->id }}" @selected((string) ($filtres['categorie_id'] ?? '') === (string) $categorie->id)>{{ $categorie->libelle }}</option>
             @endforeach
         </select>
         <select name="statut" class="adm-filters__select" aria-label="Statut">
@@ -71,7 +71,7 @@
                         <a href="{{ route('admin.ressources.edit', $ressource) }}" class="adm-user__name">{{ $ressource->designation }}</a>
                         @if($ressource->description)<span class="adm-cell-sub">{{ \Illuminate\Support\Str::limit($ressource->description, 110) }}</span>@endif
                     </td>
-                    <td><span class="adm-role">{{ $ressource->categorie }}</span></td>
+                    <td><span class="adm-role">{{ $ressource->libelleCategorie() }}</span></td>
                     <td><span class="org-code">{{ $ressource->reference }}</span></td>
                     <td>
                         @if($ressource->is_active)

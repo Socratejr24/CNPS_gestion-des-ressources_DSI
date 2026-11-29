@@ -4,6 +4,7 @@ namespace App\Services\Demandes;
 
 use App\Enums\DemandeStatut;
 use App\Exceptions\RegleMetierException;
+use App\Models\Departement;
 use App\Models\Service;
 use App\Models\User;
 
@@ -23,6 +24,7 @@ final class CircuitValidation
 {
     private function __construct(
         public readonly ?Service $service,
+        public readonly ?Departement $departement,
         public readonly ?User $n1,
         public readonly ?User $n2,
         public readonly bool $n1Requis,
@@ -39,7 +41,13 @@ final class CircuitValidation
         $service ??= $demandeur->service;
 
         if ($service === null) {
-            return new self(null, null, null, false, false,
+            // RG-20 : le responsable de département (N+2) est rattaché à son département, sans service.
+            $dirige = $demandeur->departementDirige;
+            if ($dirige !== null) {
+                return new self(null, $dirige, null, $demandeur, false, false, null);
+            }
+
+            return new self(null, null, null, null, false, false,
                 'Vous n\'êtes rattaché à aucun service : votre demande ne peut pas être soumise. Contactez l\'administrateur.');
         }
 
@@ -47,9 +55,9 @@ final class CircuitValidation
         $chef = $service->chef;
         $responsable = $service->departement?->responsable;
 
-        // RG-20 : le demandeur est responsable de son département.
+        // RG-20 (cas historique : responsable encore affecté à un service de son département).
         if ($responsable?->is($demandeur)) {
-            return new self($service, null, $responsable, false, false, null);
+            return new self($service, $service->departement, null, $responsable, false, false, null);
         }
 
         // RG-19 : le demandeur est chef de son service → directement au N+2.
@@ -64,7 +72,7 @@ final class CircuitValidation
             default => null,
         };
 
-        return new self($service, $chef, $responsable, $n1Requis, $n2Requis, $blocage);
+        return new self($service, $service->departement, $chef, $responsable, $n1Requis, $n2Requis, $blocage);
     }
 
     /**

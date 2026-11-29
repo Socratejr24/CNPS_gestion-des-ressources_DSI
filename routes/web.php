@@ -20,7 +20,8 @@ use App\Http\Controllers\Admin\DepartementController as AdminDepartementControll
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\PermissionController as AdminPermissionController;
-use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
+use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\Admin\CategorieRessourceController as AdminCategorieRessourceController;
 use App\Http\Controllers\Admin\RessourceController as AdminRessourceController;
 use App\Http\Controllers\Admin\DemandeController as AdminDemandeController;
 use App\Models\Role;
@@ -114,6 +115,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications/{id}', [NotificationController::class, 'lire'])->whereUuid('id')->name('notifications.lire');
     Route::post('/notifications/tout-lire', [NotificationController::class, 'toutLire'])->name('notifications.tout-lire');
 
+    // Référentiel des applications (SFD §4) : catalogue commun ouvert à tous les utilisateurs connectés
+    // (droits détaillés dans ApplicationPolicy ; pas de suppression, désactivation par l'administrateur).
+    Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
+    Route::get('/applications/nouvelle', [ApplicationController::class, 'create'])->name('applications.create');
+    Route::post('/applications', [ApplicationController::class, 'store'])->name('applications.store');
+    Route::get('/applications/{application}/modifier', [ApplicationController::class, 'edit'])->name('applications.edit');
+    Route::put('/applications/{application}', [ApplicationController::class, 'update'])->name('applications.update');
+    Route::patch('/applications/{application}/statut', [ApplicationController::class, 'changerStatut'])->name('applications.statut');
+
     // RG-11 : page affichée tant que l'administrateur n'a pas affecté l'utilisateur.
     Route::get('/affectation-en-attente', function () {
         return auth()->user()->peutAccederAuMetier()
@@ -195,12 +205,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/demandes/export', [AdminDemandeController::class, 'export'])->name('demandes.export');
 
         // Référentiels des demandes (SFD §4 et §5) — pas de suppression : désactivation.
-        Route::get('/applications', [AdminApplicationController::class, 'index'])->name('applications.index');
-        Route::get('/applications/nouvelle', [AdminApplicationController::class, 'create'])->name('applications.create');
-        Route::post('/applications', [AdminApplicationController::class, 'store'])->name('applications.store');
-        Route::get('/applications/{application}/modifier', [AdminApplicationController::class, 'edit'])->name('applications.edit');
-        Route::put('/applications/{application}', [AdminApplicationController::class, 'update'])->name('applications.update');
-        Route::patch('/applications/{application}/statut', [AdminApplicationController::class, 'changerStatut'])->name('applications.statut');
+        Route::get('/categories', [AdminCategorieRessourceController::class, 'index'])->name('categories.index');
+        Route::get('/categories/nouvelle', [AdminCategorieRessourceController::class, 'create'])->name('categories.create');
+        Route::post('/categories', [AdminCategorieRessourceController::class, 'store'])->name('categories.store');
+        Route::get('/categories/{categorie}/modifier', [AdminCategorieRessourceController::class, 'edit'])->name('categories.edit');
+        Route::put('/categories/{categorie}', [AdminCategorieRessourceController::class, 'update'])->name('categories.update');
+        Route::patch('/categories/{categorie}/statut', [AdminCategorieRessourceController::class, 'changerStatut'])->name('categories.statut');
 
         Route::get('/ressources', [AdminRessourceController::class, 'index'])->name('ressources.index');
         Route::get('/ressources/nouvelle', [AdminRessourceController::class, 'create'])->name('ressources.create');

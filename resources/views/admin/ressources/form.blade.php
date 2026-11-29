@@ -34,17 +34,19 @@
         <x-form.input name="designation" label="Désignation" :value="$ressource?->designation" :error="$errors->first('designation')" required
                       placeholder="Ex. Ordinateur portable" />
         <div class="adm-form__grid">
-            <x-form.input name="categorie" label="Catégorie" :value="$ressource?->categorie" :error="$errors->first('categorie')" required
-                          list="categories-existantes" placeholder="Ex. Matériel"
-                          hint="Choisissez une catégorie existante ou saisissez-en une nouvelle." />
+            <x-form.select name="categorie_id" label="Catégorie" required placeholder="— Choisir une catégorie —"
+                           :options="$categories->mapWithKeys(fn ($c) => [$c->id => $c->libelle.($c->is_active ? '' : ' (désactivée)')])->all()"
+                           :selected="$ressource?->categorie_id" :error="$errors->first('categorie_id')"
+                           hint="Catégorie absente ? Créez-la dans « Catégories de ressources »." />
             <x-form.input name="reference" label="Référence" :value="$ressource?->reference" :error="$errors->first('reference')" required
                           maxlength="50" placeholder="Ex. MAT-PC-PORT" hint="Identifiant court et unique, mis en majuscules." />
         </div>
-        <datalist id="categories-existantes">
-            @foreach($categories as $categorie)
-                <option value="{{ $categorie }}"></option>
-            @endforeach
-        </datalist>
+        @if($categories->isEmpty())
+            <p class="adm-note adm-note--warning">
+                <x-icon name="alert-triangle" size="sm" />
+                Aucune catégorie active : <a href="{{ route('admin.categories.create') }}">créez d'abord une catégorie</a>.
+            </p>
+        @endif
         <x-form.textarea name="description" label="Description" :value="$ressource?->description" :error="$errors->first('description')" rows="3" />
         <x-form.textarea name="informations_complementaires" label="Informations complémentaires" :value="$ressource?->informations_complementaires"
                          :error="$errors->first('informations_complementaires')" rows="3"

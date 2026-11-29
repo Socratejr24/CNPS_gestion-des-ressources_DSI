@@ -4,7 +4,7 @@
 @section('page-title', 'Mes demandes')
 
 @push('styles')
-    @vite('resources/css/demandes/index.css')
+    @vite(['resources/css/admin/index.css', 'resources/css/demandes/index.css'])
 @endpush
 
 @php($filtresActifs = collect($filtres)->filter(fn ($v) => filled($v))->isNotEmpty())
@@ -122,33 +122,9 @@
             </table>
         </div>
 
-        @if($demandes->hasPages())
-            <div class="demandes-pagination">
-                <div class="demandes-pagination__info">
-                    Affichage <strong>{{ $demandes->firstItem() }}–{{ $demandes->lastItem() }}</strong>
-                    sur <strong>{{ $demandes->total() }}</strong>
-                </div>
-                <div class="demandes-pagination__nav">
-                    @if($demandes->onFirstPage())
-                        <span class="demandes-pagination__btn demandes-pagination__btn--disabled">‹</span>
-                    @else
-                        <a href="{{ $demandes->previousPageUrl() }}" class="demandes-pagination__btn">‹</a>
-                    @endif
-                    @foreach($demandes->getUrlRange(max(1, $demandes->currentPage() - 2), min($demandes->lastPage(), $demandes->currentPage() + 2)) as $page => $url)
-                        @if($page == $demandes->currentPage())
-                            <span class="demandes-pagination__btn demandes-pagination__btn--active">{{ $page }}</span>
-                        @else
-                            <a href="{{ $url }}" class="demandes-pagination__btn">{{ $page }}</a>
-                        @endif
-                    @endforeach
-                    @if($demandes->hasMorePages())
-                        <a href="{{ $demandes->nextPageUrl() }}" class="demandes-pagination__btn">›</a>
-                    @else
-                        <span class="demandes-pagination__btn demandes-pagination__btn--disabled">›</span>
-                    @endif
-                </div>
-            </div>
-        @endif
+        <div class="adm-card dem-pagination">
+            @include('admin.partials.pagination', ['pages' => $demandes])
+        </div>
     @endif
 </div>
 @endsection

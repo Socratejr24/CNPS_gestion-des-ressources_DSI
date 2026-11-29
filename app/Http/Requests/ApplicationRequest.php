@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Requests\Admin;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Création / modification d'une application du référentiel (SFD §4.3).
- * L'accès est restreint par le middleware `role:Administrateur` de la route.
+ * Ouvert à tous les utilisateurs connectés ; la modification est contrôlée par ApplicationPolicy.
  */
 class ApplicationRequest extends FormRequest
 {

@@ -65,7 +65,7 @@ class DemandeController extends Controller
                         $d->demandeur?->nomComplet(),
                         $d->demandeur?->matricule,
                         $d->serviceDemandeur?->libelle,
-                        $d->serviceDemandeur?->departement?->libelle,
+                        $d->departementDemandeur?->libelle,
                         $d->application?->nom,
                         $d->libelleDestination(),
                         $d->statut->libelleComplet(),

@@ -57,7 +57,7 @@ class UtilisateurController extends Controller
                 'total' => User::count(),
                 'agents' => User::where('categorie', CategorieUtilisateur::AGENT)->count(),
                 'prestataires' => User::where('categorie', CategorieUtilisateur::PRESTATAIRE)->count(),
-                'sans_affectation' => User::whereNull('service_id')->count(),
+                'sans_affectation' => User::sansAffectation()->count(),
                 'inactifs' => User::where('is_active', false)->count(),
             ],
             'services' => $this->servicesGroupes(actifsSeulement: false),

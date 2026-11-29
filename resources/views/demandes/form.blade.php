@@ -71,6 +71,9 @@
                                        :options="$applications->mapWithKeys(fn ($a) => [$a->id => $a->nom.' ('.$a->reference.')'])->all()"
                                        :selected="$demande?->application_id" :error="$errors->first('application_id')"
                                        hint="Facultatif : à renseigner si la demande porte sur une application (RG-12)." />
+                        <button type="button" class="adm-link dem-lien-ajout" @click="$dispatch('open-modal-application')">
+                            <x-icon name="plus" size="xs" /> Application absente de la liste ? L'ajouter au catalogue
+                        </button>
                     </div>
                 </section>
 
@@ -207,5 +210,61 @@
             </aside>
         </div>
     </form>
+
+    {{-- Ajout d'une application au catalogue sans quitter la demande (hors du <form> principal). --}}
+    <x-modal id="modal-application" title="Ajouter une application au catalogue" size="md">
+        <div x-data="{
+                nom: '', reference: '', description: '', erreurs: {}, envoi: false,
+                async enregistrer() {
+                    this.envoi = true; this.erreurs = {};
+                    try {
+                        const reponse = await fetch(@js(route('applications.store')), {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                            },
+                            credentials: 'same-origin',
+                            body: JSON.stringify({ nom: this.nom, reference: this.reference, description: this.description }),
+                        });
+                        const donnees = await reponse.json().catch(() => ({}));
+                        if (reponse.status === 201) {
+                            const liste = document.getElementById('application_id');
+                            liste.add(new Option(`${donnees.nom} (${donnees.reference})`, donnees.id, true, true));
+                            this.nom = ''; this.reference = ''; this.description = '';
+                            this.$dispatch('close-modal-application');
+                            window.showToast('success', `Application « ${donnees.nom} » ajoutée`, 'Elle est sélectionnée pour cette demande.');
+                        } else {
+                            this.erreurs = donnees.errors ?? { nom: [donnees.message ?? 'Une erreur est survenue.'] };
+                        }
+                    } catch (e) {
+                        this.erreurs = { nom: ['Impossible de joindre le serveur.'] };
+                    }
+                    this.envoi = false;
+                },
+             }">
+            <p class="adm-card__text">L'application sera disponible pour tous les utilisateurs et sélectionnée pour cette demande.</p>
+            <div class="form-group">
+                <label class="form-label form-label--required" for="nouvelle-app-nom">Nom</label>
+                <input id="nouvelle-app-nom" type="text" class="form-control" x-model="nom" maxlength="255" placeholder="Ex. Système de gestion RH">
+                <p class="form-error" x-show="erreurs.nom" x-text="erreurs.nom?.[0]"></p>
+            </div>
+            <div class="form-group">
+                <label class="form-label form-label--required" for="nouvelle-app-reference">Référence</label>
+                <input id="nouvelle-app-reference" type="text" class="form-control" x-model="reference" maxlength="50" placeholder="Ex. SIGRH">
+                <p class="form-hint" x-show="!erreurs.reference">Identifiant court et unique, mis en majuscules.</p>
+                <p class="form-error" x-show="erreurs.reference" x-text="erreurs.reference?.[0]"></p>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="nouvelle-app-description">Description</label>
+                <textarea id="nouvelle-app-description" class="form-control" rows="3" x-model="description"></textarea>
+            </div>
+            <div class="adm-form__footer">
+                <x-button variant="ghost" @click="$dispatch('close-modal-application')">Annuler</x-button>
+                <x-button icon="check" @click="enregistrer()" x-bind:disabled="envoi">Ajouter l'application</x-button>
+            </div>
+        </div>
+    </x-modal>
 </div>
 @endsection

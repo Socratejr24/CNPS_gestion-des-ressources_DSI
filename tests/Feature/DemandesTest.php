@@ -50,7 +50,7 @@ class DemandesTest extends TestCase
         $this->service = Service::factory()->create(['departement_id' => $departement->id, 'libelle' => 'Dev IT']);
         $this->agent = $this->membre($this->service, 'Agent', 'Kouassi');
         $this->chef = $this->membre($this->service, 'Chef', 'Aya');
-        $this->responsable = $this->membre($this->service, 'Responsable', 'Konan');
+        $this->responsable = $this->membre(null, 'Responsable', 'Konan');
         $this->service->forceFill(['chef_id' => $this->chef->id])->save();
         $departement->forceFill(['responsable_id' => $this->responsable->id])->save();
 
@@ -61,9 +61,10 @@ class DemandesTest extends TestCase
         $this->ressource = Ressource::factory()->create(['designation' => 'Ordinateur portable']);
     }
 
-    private function membre(Service $service, string $nom, string $prenom): User
+    /** $service null : responsable de département (N+2), rattaché à aucun service. */
+    private function membre(?Service $service, string $nom, string $prenom): User
     {
-        $user = User::factory()->create(['service_id' => $service->id, 'nom' => $nom, 'prenom' => $prenom]);
+        $user = User::factory()->create(['service_id' => $service?->id, 'nom' => $nom, 'prenom' => $prenom]);
         $user->roles()->attach($this->demandeurRole);
 
         return $user;
@@ -182,18 +183,21 @@ class DemandesTest extends TestCase
         $demande = $this->derniereDemande();
         $this->assertSame(DemandeStatut::EN_ATTENTE_TRAITEMENT, $demande->statut);
         $this->assertTrue($demande->evenements()->where('action', ActionDemande::TRANSMISSION)->exists());
+
+        // Le N+2 n'a pas de service : seul le département est mémorisé sur la demande.
+        $this->assertNull($demande->service_demandeur_id);
+        $this->assertSame($this->service->departement_id, $demande->departement_demandeur_id);
+        $this->actingAs($this->responsable)->get("/demandes/{$demande->id}")
+            ->assertOk()->assertSee('Aucun (responsable du département)');
     }
 
-    public function test_cumul_n1_n2_une_seule_validation_prevue(): void
+    public function test_departement_memorise_pour_un_agent(): void
     {
-        $this->service->departement->forceFill(['responsable_id' => $this->chef->id])->save();
-
         $this->actingAs($this->agent)->post('/demandes', $this->donnees(['action' => 'soumettre']));
         $demande = $this->derniereDemande();
 
-        $this->assertSame(DemandeStatut::EN_ATTENTE_N1, $demande->statut);
-        $this->actingAs($this->agent)->get("/demandes/{$demande->id}")
-            ->assertOk()->assertSee('même personne que le N+1');
+        $this->assertSame($this->service->id, $demande->service_demandeur_id);
+        $this->assertSame($this->service->departement_id, $demande->departement_demandeur_id);
     }
 
     public function test_soumission_bloquee_sans_chef_de_service(): void

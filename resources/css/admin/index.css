@@ -641,3 +641,25 @@ a.adm-tab { text-decoration: none; }
 /* Filtres de période (Toutes les demandes) */
 .adm-filters__date { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: #6b7190; }
 .adm-filters__date .adm-filters__select { flex: 0 0 auto; min-width: 0; width: 150px; }
+
+/* Pagination numérotée (partial admin/partials/pagination) */
+.adm-pagination__nav { gap: 0.25rem; }
+.adm-pagination__lien {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 0.5rem;
+    border: 1px solid #e2e5f0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1b2140;
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+a.adm-pagination__lien:hover { border-color: #27357e; color: #27357e; }
+.adm-pagination__lien--actif { border-color: #27357e; background: #27357e; color: #ffffff; font-weight: 600; }
+.adm-pagination__lien--off { opacity: 0.4; }
+.adm-pagination__ellipse { padding: 0 0.15rem; color: #9aa0bb; }

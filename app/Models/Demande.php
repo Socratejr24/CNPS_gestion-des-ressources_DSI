@@ -117,6 +117,22 @@ class Demande extends Model
         return $this->evenements->where('action', \App\Enums\ActionDemande::DEMANDE_INFORMATIONS)->last();
     }
 
+    /** Département du demandeur figé à la soumission (présent aussi pour un N+2, qui n'a pas de service). */
+    public function departementDemandeur(): BelongsTo
+    {
+        return $this->belongsTo(Departement::class, 'departement_demandeur_id');
+    }
+
+    /** Rattachement du demandeur à afficher : « Service · Département » ou « Responsable du département X ». */
+    public function libelleRattachementDemandeur(): string
+    {
+        if ($this->serviceDemandeur) {
+            return trim($this->serviceDemandeur->libelle.' · '.($this->departementDemandeur?->libelle ?? $this->serviceDemandeur->departement?->libelle), ' ·');
+        }
+
+        return $this->departementDemandeur ? 'Responsable — '.$this->departementDemandeur->libelle : '—';
+    }
+
     /** Service du demandeur figé à la soumission (base du circuit N+1 / N+2). */
     public function serviceDemandeur(): BelongsTo
     {

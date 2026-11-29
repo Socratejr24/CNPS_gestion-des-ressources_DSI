@@ -39,7 +39,7 @@ class AdministrationDemandesTest extends TestCase
 
         $this->departement = Departement::factory()->create(['libelle' => 'Développement']);
         $service = Service::factory()->create(['departement_id' => $this->departement->id]);
-        $this->responsable = User::factory()->create(['service_id' => $service->id, 'nom' => 'Konan', 'matricule' => 'm1003']);
+        $this->responsable = User::factory()->create(['service_id' => null, 'nom' => 'Konan', 'matricule' => 'm1003']);
         $this->responsable->roles()->attach($demandeur);
         $this->departement->forceFill(['responsable_id' => $this->responsable->id])->save();
 

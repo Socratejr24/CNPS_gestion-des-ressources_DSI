@@ -46,8 +46,8 @@ class ValidationTest extends TestCase
         $this->service = Service::factory()->create(['departement_id' => $this->departement->id]);
         $this->agent = $this->membre($this->service, 'Agent');
         $this->chef = $this->membre($this->service, 'Chef');
-        // Le N+2 est affecté à un autre service du même département.
-        $this->responsable = $this->membre(Service::factory()->create(['departement_id' => $this->departement->id]), 'Responsable');
+        // Le N+2 est rattaché directement au département, sans service.
+        $this->responsable = $this->membre(null, 'Responsable');
         $this->service->forceFill(['chef_id' => $this->chef->id])->save();
         $this->departement->forceFill(['responsable_id' => $this->responsable->id])->save();
 
@@ -55,9 +55,10 @@ class ValidationTest extends TestCase
         $this->membre($this->serviceDestinataire, 'Receveur')->roles()->attach($receveurRole);
     }
 
-    private function membre(Service $service, string $nom): User
+    /** $service null : responsable de département (N+2), rattaché à aucun service. */
+    private function membre(?Service $service, string $nom): User
     {
-        $user = User::factory()->create(['service_id' => $service->id, 'nom' => $nom]);
+        $user = User::factory()->create(['service_id' => $service?->id, 'nom' => $nom]);
         $user->roles()->attach($this->demandeurRole);
 
         return $user;
@@ -143,7 +144,8 @@ class ValidationTest extends TestCase
         $this->actingAs($this->agent)->post("/demandes/{$demande->id}/rejeter", ['motif' => 'x'])->assertForbidden();
     }
 
-    public function test_cumul_n1_n2_une_seule_validation(): void
+    /** Données héritées d'avant la règle « N+2 sans service » : le circuit reste robuste au cumul. */
+    public function test_cumul_n1_n2_herite_une_seule_validation(): void
     {
         $this->departement->forceFill(['responsable_id' => $this->chef->id])->save();
         $demande = $this->demandeSoumise();

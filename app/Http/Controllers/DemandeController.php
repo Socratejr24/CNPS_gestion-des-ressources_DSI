@@ -66,7 +66,7 @@ class DemandeController extends Controller
         Gate::authorize('view', $demande);
 
         $demande->load([
-            'demandeur.service.departement', 'application', 'lignes.ressource',
+            'demandeur.service.departement', 'application', 'lignes.ressource.categorie',
             'destinationDepartement', 'destinationService', 'destinationUtilisateur.service',
             'serviceDemandeur.chef', 'serviceDemandeur.departement.responsable',
             'evenements.utilisateur', 'receveur', 'anomalies.signaleePar', 'anomalies.regulariseePar',
@@ -212,7 +212,7 @@ class DemandeController extends Controller
         return [
             'demande' => $demande,
             'applications' => $this->referentiels->applicationsActives(),
-            'ressources' => $this->referentiels->ressourcesActives()->groupBy('categorie'),
+            'ressources' => $this->referentiels->ressourcesActives()->groupBy(fn ($r) => $r->libelleCategorie()),
             'departements' => Departement::with('structure')->where('is_active', true)->orderBy('libelle')->get()
                 ->groupBy(fn ($d) => $d->structure?->libelle ?? '—')->sortKeys(),
             'services' => Service::with('departement')->where('is_active', true)->orderBy('libelle')->get()

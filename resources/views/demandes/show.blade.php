@@ -175,7 +175,7 @@
                                 <span class="adm-cell-main">{{ $ligne->ressource->designation }}</span>
                                 <span class="adm-cell-sub">{{ $ligne->ressource->reference }}</span>
                             </td>
-                            <td><span class="adm-role">{{ $ligne->ressource->categorie }}</span></td>
+                            <td><span class="adm-role">{{ $ligne->ressource->libelleCategorie() }}</span></td>
                             <td>{{ $ligne->quantite_demandee }}</td>
                             <td>
                                 @if($ligne->quantite_fournie === null)
@@ -301,8 +301,10 @@
                 <div class="adm-card__body">
                     <dl class="adm-dl adm-dl--stack">
                         <div><dt>Nom</dt><dd>{{ $demande->demandeur->nomComplet() }}</dd></div>
-                        <div><dt>Service</dt><dd>{{ ($demande->serviceDemandeur ?? $demande->demandeur->service)?->libelle ?? '—' }}</dd></div>
-                        <div><dt>Département</dt><dd>{{ ($demande->serviceDemandeur ?? $demande->demandeur->service)?->departement?->libelle ?? '—' }}</dd></div>
+                        @php($serviceAffiche = $demande->soumise_le ? $demande->serviceDemandeur : $demande->demandeur->service)
+                        @php($departementAffiche = $demande->soumise_le ? ($demande->departementDemandeur ?? $demande->serviceDemandeur?->departement) : $demande->demandeur->departement())
+                        <div><dt>Service</dt><dd>{{ $serviceAffiche?->libelle ?? ($departementAffiche ? 'Aucun (responsable du département)' : '—') }}</dd></div>
+                        <div><dt>Département</dt><dd>{{ $departementAffiche?->libelle ?? '—' }}</dd></div>
                     </dl>
                 </div>
             </section>

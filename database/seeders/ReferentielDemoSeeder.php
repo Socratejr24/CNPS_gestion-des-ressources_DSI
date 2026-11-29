@@ -3,11 +3,12 @@
 namespace Database\Seeders;
 
 use App\Models\Application;
+use App\Models\CategorieRessource;
 use App\Models\Ressource;
 use Illuminate\Database\Seeder;
 
 /**
- * Applications et ressources de démonstration (environnement local uniquement).
+ * Applications, catégories et ressources de démonstration (environnement local uniquement).
  * Idempotent : peut être relancé sans doublon.
  */
 class ReferentielDemoSeeder extends Seeder
@@ -23,6 +24,15 @@ class ReferentielDemoSeeder extends Seeder
             Application::firstOrCreate(['reference' => $reference], ['nom' => $nom, 'description' => $description]);
         }
 
+        $categories = [];
+        foreach ([
+            'Matériel' => 'Postes de travail, écrans, périphériques.',
+            'Logiciel' => 'Licences et logiciels.',
+            'Accès' => 'Comptes, droits et accès réseau.',
+        ] as $libelle => $description) {
+            $categories[$libelle] = CategorieRessource::firstOrCreate(['libelle' => $libelle], ['description' => $description])->id;
+        }
+
         foreach ([
             ['MAT-PC-PORT', 'Ordinateur portable', 'Matériel', 'Poste de travail portable standard.'],
             ['MAT-ECRAN-24', 'Écran 24 pouces', 'Matériel', null],
@@ -33,7 +43,7 @@ class ReferentielDemoSeeder extends Seeder
         ] as [$reference, $designation, $categorie, $description]) {
             Ressource::firstOrCreate(['reference' => $reference], [
                 'designation' => $designation,
-                'categorie' => $categorie,
+                'categorie_id' => $categories[$categorie],
                 'description' => $description,
             ]);
         }

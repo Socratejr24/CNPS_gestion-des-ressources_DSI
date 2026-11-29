@@ -18,16 +18,9 @@ class RessourceRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(array_filter([
-            'reference' => $this->filled('reference') ? mb_strtoupper(trim($this->input('reference'))) : null,
-            // « matériel » et « Matériel » doivent désigner la même catégorie.
-            'categorie' => $this->filled('categorie') ? $this->majusculeInitiale(trim($this->input('categorie'))) : null,
-        ]));
-    }
-
-    private function majusculeInitiale(string $texte): string
-    {
-        return mb_strtoupper(mb_substr($texte, 0, 1)).mb_substr($texte, 1);
+        if ($this->filled('reference')) {
+            $this->merge(['reference' => mb_strtoupper(trim($this->input('reference')))]);
+        }
     }
 
     public function rules(): array
@@ -35,7 +28,7 @@ class RessourceRequest extends FormRequest
         return [
             'reference' => ['required', 'string', 'max:50', Rule::unique('ressources', 'reference')->ignore($this->route('ressource'))],
             'designation' => ['required', 'string', 'max:255'],
-            'categorie' => ['required', 'string', 'max:100'],
+            'categorie_id' => ['required', 'integer', Rule::exists('categories_ressources', 'id')],
             'description' => ['nullable', 'string', 'max:2000'],
             'informations_complementaires' => ['nullable', 'string', 'max:2000'],
         ];
@@ -46,7 +39,7 @@ class RessourceRequest extends FormRequest
         return [
             'reference' => 'référence',
             'designation' => 'désignation',
-            'categorie' => 'catégorie',
+            'categorie_id' => 'catégorie',
             'informations_complementaires' => 'informations complémentaires',
         ];
     }

@@ -21,29 +21,40 @@
      * Une entrée n'est affichée que si sa route existe ET si l'utilisateur y a droit :
      * les pages pas encore développées n'apparaissent donc pas (pas de lien mort).
      */
+    $estValideur = $compte?->estValidateur() ?? false;               // N+1 ou N+2 (responsabilités, pas des rôles)
+    $estReceveur = $compte?->hasRole(Role::RECEVEUR) ?? false;
+
     $sections = [
+        [
+            'label' => 'Principal',
+            'visible' => true,
+            'items' => [
+                ['route' => 'dashboard', 'actif' => 'dashboard', 'icon' => 'home', 'label' => 'Tableau de bord'],
+            ],
+        ],
         [
             'label' => 'Demandes',
             'visible' => true,
             'items' => [
-                ['route' => 'dashboard', 'actif' => 'dashboard', 'icon' => 'home', 'label' => 'Tableau de bord'],
                 ['route' => 'demandes.index', 'actif' => request()->routeIs('demandes.index', 'demandes.edit') || $consulteLaSienne, 'icon' => 'file-text', 'label' => 'Mes demandes'],
                 ['route' => 'demandes.create', 'actif' => 'demandes.create', 'icon' => 'plus-circle', 'label' => 'Nouvelle demande'],
             ],
         ],
         [
-            // Responsabilités N+1 / N+2 (ce ne sont pas des rôles, cf. SFD §3.3)
-            'label' => 'Validation',
-            'visible' => $compte?->estValidateur() ?? false,
+            // Affichée seulement pour les N+1, N+2 et Receveurs.
+            'label' => 'Validation & traitement',
+            'visible' => $estValideur || $estReceveur,
             'items' => [
-                ['route' => 'validations.index', 'actif' => request()->routeIs('validations.*') || ($consulteCelleDAutrui && ! $contexteTraitement), 'icon' => 'check-circle', 'label' => 'Demandes à valider'],
+                ['route' => 'validations.index', 'visible' => $estValideur, 'actif' => request()->routeIs('validations.*') || ($consulteCelleDAutrui && ! $contexteTraitement), 'icon' => 'check-circle', 'label' => 'Demandes à valider'],
+                ['route' => 'traitement.index', 'visible' => $estReceveur, 'actif' => request()->routeIs('traitement.*') || $contexteTraitement, 'icon' => 'inbox', 'label' => 'Demandes reçues'],
             ],
         ],
         [
-            'label' => 'Traitement',
-            'visible' => $compte?->hasRole(Role::RECEVEUR) ?? false,
+            // Accessible à tous les utilisateurs connectés.
+            'label' => 'Référentiels',
+            'visible' => true,
             'items' => [
-                ['route' => 'traitement.index', 'actif' => request()->routeIs('traitement.*') || $contexteTraitement, 'icon' => 'inbox', 'label' => 'Demandes reçues'],
+                ['route' => 'applications.index', 'actif' => 'applications.*', 'icon' => 'monitor', 'label' => 'Applications'],
             ],
         ],
         [
@@ -54,14 +65,17 @@
                 ['route' => 'admin.utilisateurs.index', 'actif' => 'admin.utilisateurs.*', 'icon' => 'users', 'label' => 'Utilisateurs'],
                 ['route' => 'admin.organisation.index', 'actif' => 'admin.organisation.*', 'icon' => 'building', 'label' => 'Organisation'],
                 ['route' => 'admin.roles.index', 'actif' => 'admin.roles.*', 'icon' => 'shield', 'label' => 'Rôles et permissions'],
-                ['route' => 'admin.applications.index', 'actif' => 'admin.applications.*', 'icon' => 'monitor', 'label' => 'Applications'],
+                ['route' => 'admin.categories.index', 'actif' => 'admin.categories.*', 'icon' => 'tag', 'label' => 'Catégories de ressources'],
                 ['route' => 'admin.ressources.index', 'actif' => 'admin.ressources.*', 'icon' => 'box', 'label' => 'Ressources'],
             ],
         ],
     ];
 
     foreach ($sections as $i => $section) {
-        $sections[$i]['items'] = array_filter($section['items'], fn ($item) => Route::has($item['route']));
+        $sections[$i]['items'] = array_filter(
+            $section['items'],
+            fn ($item) => ($item['visible'] ?? true) && Route::has($item['route'])
+        );
     }
     $sections = array_filter($sections, fn ($s) => $s['visible'] && $s['items'] !== []);
 @endphp

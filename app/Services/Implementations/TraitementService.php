@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 
 class TraitementService implements ITraitementService
 {
-    private const RELATIONS = ['demandeur', 'serviceDemandeur', 'application', 'destinationDepartement', 'destinationService', 'destinationUtilisateur'];
+    private const RELATIONS = ['demandeur', 'serviceDemandeur', 'departementDemandeur','application', 'destinationDepartement', 'destinationService', 'destinationUtilisateur'];
 
     // ==================================================================
     // Listes

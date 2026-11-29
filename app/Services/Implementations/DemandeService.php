@@ -50,7 +50,7 @@ class DemandeService implements IDemandeService
 
         return Demande::query()
             ->where('statut', '!=', DemandeStatut::BROUILLON)
-            ->with(['demandeur', 'serviceDemandeur.departement', 'application', 'receveur',
+            ->with(['demandeur', 'serviceDemandeur', 'departementDemandeur', 'application', 'receveur',
                 'destinationDepartement', 'destinationService', 'destinationUtilisateur'])
             ->when($filtres['q'] ?? null, function (Builder $q, string $terme) {
                 $motif = '%'.$terme.'%';
@@ -63,8 +63,7 @@ class DemandeService implements IDemandeService
             ->when($etat === 'EN_COURS', fn (Builder $q) => $q->whereNotIn('statut', $finaux))
             ->when($etat === 'TERMINEES', fn (Builder $q) => $q->whereIn('statut', $finaux))
             ->when($etat && DemandeStatut::tryFrom($etat), fn (Builder $q) => $q->where('statut', $etat))
-            ->when($filtres['departement_id'] ?? null, fn (Builder $q, $id) => $q
-                ->whereHas('serviceDemandeur', fn (Builder $q) => $q->where('departement_id', $id)))
+            ->when($filtres['departement_id'] ?? null, fn (Builder $q, $id) => $q->where('departement_demandeur_id', $id))
             ->when($filtres['destination_type'] ?? null, fn (Builder $q, $type) => $q->where('destination_type', $type))
             ->when($filtres['du'] ?? null, fn (Builder $q, $du) => $q->whereDate('soumise_le', '>=', $du))
             ->when($filtres['au'] ?? null, fn (Builder $q, $au) => $q->whereDate('soumise_le', '<=', $au))
@@ -151,7 +150,9 @@ class DemandeService implements IDemandeService
             $nouveau = $circuit->statutInitial();
 
             $demande->statut = $nouveau;
-            $demande->service_demandeur_id = $circuit->service->id;
+            // Contexte organisationnel figé : service (absent pour un N+2) et département du demandeur.
+            $demande->service_demandeur_id = $circuit->service?->id;
+            $demande->departement_demandeur_id = $circuit->departement?->id;
             $demande->soumise_le = now();
             $demande->save();
 

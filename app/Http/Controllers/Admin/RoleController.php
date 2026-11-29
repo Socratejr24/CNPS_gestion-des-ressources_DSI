@@ -25,8 +25,11 @@ class RoleController extends Controller
     public function index(Request $request): View
     {
         return view('admin.roles.index', [
-            'roles' => Role::withCount(['utilisateurs', 'permissions'])->orderBy('libelle')->get(),
-            'permissions' => Permission::withCount('roles')->orderBy('slug')->get(),
+            // Deux listes paginées indépendamment sur la même page (un paramètre de page chacune).
+            'roles' => Role::withCount(['utilisateurs', 'permissions'])->orderBy('libelle')
+                ->paginate(15, ['*'], 'page_roles')->appends(['onglet' => 'roles']),
+            'permissions' => Permission::withCount('roles')->orderBy('slug')
+                ->paginate(15, ['*'], 'page_permissions')->appends(['onglet' => 'permissions']),
             'onglet' => $request->query('onglet') === 'permissions' ? 'permissions' : 'roles',
         ]);
     }
