@@ -45,6 +45,7 @@
             </div>
 
             <header class="login-head">
+                <p class="login-head__eyebrow">Compte créé</p>
                 <h2 class="login-head__title">Affectation en attente</h2>
                 <p class="login-head__text">
                     Bonjour {{ $user->prenom }}, votre compte a bien été créé.

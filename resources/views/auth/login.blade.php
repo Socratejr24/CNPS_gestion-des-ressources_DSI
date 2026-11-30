@@ -56,8 +56,9 @@
         <div class="login-panel">
 
             <header class="login-head">
-                <h2 class="login-head__title">Connexion</h2>
-                <p class="login-head__text">Choisissez votre type de compte puis saisissez vos identifiants.</p>
+                <p class="login-head__eyebrow">Bienvenue</p>
+                <h2 class="login-head__title">Connexion à votre espace</h2>
+                <p class="login-head__text">Choisissez votre type de compte, puis saisissez vos identifiants.</p>
             </header>
 
             {{-- Type de compte --}}
