@@ -648,7 +648,12 @@ input[type="date"].adm-filters__select::-webkit-calendar-picker-indicator { opac
     display: flex;
     gap: 0.25rem;
     border-bottom: 1px solid #e2e5f0;
+    /* Sur petit écran, les onglets défilent horizontalement au lieu d'élargir la page. */
+    overflow-x: auto;
+    scrollbar-width: none;
 }
+.adm-tabs::-webkit-scrollbar { display: none; }
+.adm-tabs .adm-tab { flex-shrink: 0; white-space: nowrap; }
 
 .adm-tab {
     display: inline-flex;

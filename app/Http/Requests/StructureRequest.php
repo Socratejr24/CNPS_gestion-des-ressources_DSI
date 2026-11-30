@@ -12,7 +12,9 @@ class StructureRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // TODO: réservé à l'administrateur (RG-05) quand l'auth sera branchée
+        // Accès déjà réservé à l'administrateur par le middleware role:Administrateur
+        // du groupe /admin (RG-05) : rien à revérifier ici.
+        return true;
     }
 
     public function rules(): array

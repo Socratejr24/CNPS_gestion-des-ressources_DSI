@@ -444,17 +444,19 @@
 }
 .notif-item:hover { background: #f5f6fa; }
 .notif-item--unread { background: #f8f9ff; }
+/* Non lue : pastille bleue en haut à droite (plus nette qu'une barre sur le bord). */
 .notif-item--unread::before {
     content: '';
     position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 3px;
-    height: 60%;
+    top: 1.05rem;
+    right: 0.9rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
     background: #27357e;
-    border-radius: 0 3px 3px 0;
+    box-shadow: 0 0 0 3px rgba(39, 53, 126, 0.12);
 }
+.notif-item--unread { padding-right: 2rem; }
 .notif-item__icon {
     width: 36px;
     height: 36px;

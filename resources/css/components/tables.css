@@ -42,6 +42,10 @@
 }
 
 .table tbody td:first-child { padding-left: 1.25rem; }
+
+/* La première colonne porte le titre de la ligne (objet, nom) : assez large pour ne pas
+   couper un titre court sur deux lignes ; le tableau défile si l'écran est trop étroit. */
+.table tbody td:first-child { min-width: 200px; }
 .table tbody td:last-child  { padding-right: 1.25rem; }
 
 .table tbody tr:last-child td {

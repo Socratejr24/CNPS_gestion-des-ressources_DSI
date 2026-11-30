@@ -7,6 +7,7 @@ use App\Models\Demande;
 use App\Models\Role;
 use App\Models\Service;
 use App\Models\User;
+use App\Notifications\EvenementDemande;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -83,6 +84,21 @@ class PresentationTest extends TestCase
         // 403 : page dédiée pour un utilisateur sans droit.
         $agent = User::factory()->create(['service_id' => Service::factory()->create()->id]);
         $this->actingAs($agent)->get('/admin/utilisateurs')->assertForbidden()->assertSee('Accès refusé');
+    }
+
+    public function test_e_mail_de_notification_en_francais_au_nom_de_l_application(): void
+    {
+        config(['app.name' => 'Gestion des ressources DSI']);
+        $demande = Demande::factory()->create();
+        $notification = new EvenementDemande($demande, 'Demande validée', 'Message.', 'check-circle', 'green', null);
+
+        $html = (string) $notification->toMail($demande->demandeur)->render();
+
+        $this->assertStringContainsString('Si le bouton « Ouvrir la demande » ne fonctionne pas', $html);
+        $this->assertStringContainsString('Tous droits réservés.', $html);
+        $this->assertStringNotContainsString('Laravel', $html);
+        $this->assertStringNotContainsString('having trouble', $html);
+        $this->assertSame('Gestion des ressources DSI', config('app.name'));
     }
 
     public function test_page_hors_connexion_sans_ressource_externe(): void

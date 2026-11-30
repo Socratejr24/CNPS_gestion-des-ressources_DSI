@@ -47,7 +47,6 @@
 @import "./components/alerts.css";
 @import "./components/modals.css";
 @import "./components/toasts.css";
-@import "./components/filters.css";
 
 /* --- Cloak Alpine --- */
 [x-cloak] { display: none !important; }
