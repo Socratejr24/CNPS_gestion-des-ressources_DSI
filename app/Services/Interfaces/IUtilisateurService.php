@@ -3,6 +3,7 @@
 namespace App\Services\Interfaces;
 
 use App\Models\User;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
@@ -13,7 +14,7 @@ interface IUtilisateurService
     /**
      * Filtres : search, categorie, service_id, is_active, sans_affectation.
      */
-    public function lister(int $perPage = 15, array $filters = []): LengthAwarePaginator;
+    public function lister(int $perPage = Pagination::PAR_PAGE, array $filters = []): LengthAwarePaginator;
 
     public function charger(User $utilisateur): User;
 

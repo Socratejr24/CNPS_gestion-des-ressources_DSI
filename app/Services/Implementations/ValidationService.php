@@ -11,6 +11,7 @@ use App\Services\Demandes\Complements;
 use App\Services\Demandes\Journal;
 use App\Services\Demandes\Valideurs;
 use App\Services\Interfaces\IValidationService;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,7 @@ class ValidationService implements IValidationService
     // Listes
     // ==================================================================
 
-    public function listerAValider(User $valideur, array $filtres = [], int $parPage = 15): LengthAwarePaginator
+    public function listerAValider(User $valideur, array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator
     {
         return $this->filtrer(Valideurs::aValiderPar($valideur), $filtres)
             ->with(self::RELATIONS)
@@ -32,7 +33,7 @@ class ValidationService implements IValidationService
             ->withQueryString();
     }
 
-    public function listerTraiteesPar(User $valideur, array $filtres = [], int $parPage = 15): LengthAwarePaginator
+    public function listerTraiteesPar(User $valideur, array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator
     {
         $actions = [ActionDemande::VALIDATION, ActionDemande::REJET, ActionDemande::DEMANDE_INFORMATIONS];
 

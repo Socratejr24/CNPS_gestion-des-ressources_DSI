@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\RoleFormRequest;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Services\Interfaces\IRoleService;
+use App\Support\Pagination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,9 +27,9 @@ class RoleController extends Controller
         return view('admin.roles.index', [
             // Deux listes paginées indépendamment sur la même page (un paramètre de page chacune).
             'roles' => Role::withCount(['utilisateurs', 'permissions'])->orderBy('libelle')
-                ->paginate(15, ['*'], 'page_roles')->appends(['onglet' => 'roles']),
+                ->paginate(Pagination::PAR_PAGE, ['*'], 'page_roles')->appends(['onglet' => 'roles']),
             'permissions' => Permission::withCount('roles')->orderBy('slug')
-                ->paginate(15, ['*'], 'page_permissions')->appends(['onglet' => 'permissions']),
+                ->paginate(Pagination::PAR_PAGE, ['*'], 'page_permissions')->appends(['onglet' => 'permissions']),
             'onglet' => $request->query('onglet') === 'permissions' ? 'permissions' : 'roles',
         ]);
     }

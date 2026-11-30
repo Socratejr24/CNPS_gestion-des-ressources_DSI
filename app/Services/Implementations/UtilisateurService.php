@@ -9,13 +9,14 @@ use App\Models\Role;
 use App\Models\Service;
 use App\Models\User;
 use App\Services\Interfaces\IUtilisateurService;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class UtilisateurService implements IUtilisateurService
 {
     private const RELATIONS = ['service.departement.structure', 'departementDirige.structure', 'roles'];
 
-    public function lister(int $perPage = 15, array $filters = []): LengthAwarePaginator
+    public function lister(int $perPage = Pagination::PAR_PAGE, array $filters = []): LengthAwarePaginator
     {
         return User::query()
             ->with(self::RELATIONS)

@@ -17,6 +17,7 @@ use App\Services\Demandes\Complements;
 use App\Services\Demandes\Journal;
 use App\Services\Demandes\PerimetreReceveurs;
 use App\Services\Interfaces\IDemandeService;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -31,7 +32,7 @@ class DemandeService implements IDemandeService
     // Consultation
     // ==================================================================
 
-    public function listerPourDemandeur(User $demandeur, array $filtres = [], int $parPage = 15): LengthAwarePaginator
+    public function listerPourDemandeur(User $demandeur, array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator
     {
         return Demande::query()
             ->where('demandeur_id', $demandeur->id)

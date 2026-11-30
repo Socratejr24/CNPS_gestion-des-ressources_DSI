@@ -4,6 +4,7 @@ namespace App\Services\Interfaces;
 
 use App\Models\Demande;
 use App\Models\User;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
@@ -12,10 +13,10 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 interface IValidationService
 {
     /** Demandes attendant la décision de l'utilisateur. Filtre : q (référence, objet, demandeur). */
-    public function listerAValider(User $valideur, array $filtres = [], int $parPage = 15): LengthAwarePaginator;
+    public function listerAValider(User $valideur, array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator;
 
     /** Demandes sur lesquelles l'utilisateur a déjà statué (validation, rejet, demande d'informations). */
-    public function listerTraiteesPar(User $valideur, array $filtres = [], int $parPage = 15): LengthAwarePaginator;
+    public function listerTraiteesPar(User $valideur, array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator;
 
     public function compterAValider(User $valideur): int;
 

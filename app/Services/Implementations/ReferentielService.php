@@ -7,6 +7,7 @@ use App\Models\Application;
 use App\Models\CategorieRessource;
 use App\Models\Ressource;
 use App\Services\Interfaces\IReferentielService;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -17,7 +18,7 @@ class ReferentielService implements IReferentielService
     // Applications (catalogue commun, alimenté par tous les utilisateurs)
     // ==================================================================
 
-    public function listerApplications(array $filtres = [], int $parPage = 15, ?int $auteurId = null): LengthAwarePaginator
+    public function listerApplications(array $filtres = [], int $parPage = Pagination::PAR_PAGE, ?int $auteurId = null): LengthAwarePaginator
     {
         return Application::query()
             ->with('createur')
@@ -60,7 +61,7 @@ class ReferentielService implements IReferentielService
     // Catégories de ressources
     // ==================================================================
 
-    public function listerCategories(array $filtres = [], int $parPage = 15): LengthAwarePaginator
+    public function listerCategories(array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator
     {
         return CategorieRessource::query()
             ->withCount(['ressources', 'ressources as ressources_actives_count' => fn (Builder $q) => $q->where('is_active', true)])
@@ -110,7 +111,7 @@ class ReferentielService implements IReferentielService
     // Ressources
     // ==================================================================
 
-    public function listerRessources(array $filtres = [], int $parPage = 15): LengthAwarePaginator
+    public function listerRessources(array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator
     {
         return Ressource::query()
             ->with('categorie')

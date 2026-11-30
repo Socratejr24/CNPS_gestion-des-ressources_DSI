@@ -292,10 +292,12 @@ class AdministrationReferentielsTest extends TestCase
 
     public function test_pagination_toujours_affichee(): void
     {
-        Ressource::factory()->count(20)->create();
+        // 10 éléments par page (App\Support\Pagination::PAR_PAGE) : 11 ressources = 2 pages.
+        Ressource::factory()->count(11)->create();
 
         $this->admin()->get('/admin/ressources')->assertOk()
             ->assertSee('page 1 / 2')->assertSee('page=2', false);
+        $this->admin()->get('/admin/ressources?page=2')->assertOk()->assertSee('page 2 / 2');
 
         // Affichée aussi quand tout tient sur une page.
         $this->admin()->get('/admin/categories')->assertOk()->assertSee('page 1 / 1');

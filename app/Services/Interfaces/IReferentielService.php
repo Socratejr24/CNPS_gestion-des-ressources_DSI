@@ -5,6 +5,7 @@ namespace App\Services\Interfaces;
 use App\Models\Application;
 use App\Models\CategorieRessource;
 use App\Models\Ressource;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -19,7 +20,7 @@ interface IReferentielService
     // Applications ------------------------------------------------------
 
     /** Filtres : q (recherche), statut (actif|inactif), miennes (bool, créées par $auteurId). */
-    public function listerApplications(array $filtres = [], int $parPage = 15, ?int $auteurId = null): LengthAwarePaginator;
+    public function listerApplications(array $filtres = [], int $parPage = Pagination::PAR_PAGE, ?int $auteurId = null): LengthAwarePaginator;
 
     public function creerApplication(array $data): Application;
 
@@ -33,7 +34,7 @@ interface IReferentielService
     // Catégories de ressources -----------------------------------------
 
     /** Filtres : q (recherche), statut (actif|inactif). */
-    public function listerCategories(array $filtres = [], int $parPage = 15): LengthAwarePaginator;
+    public function listerCategories(array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator;
 
     public function creerCategorie(array $data): CategorieRessource;
 
@@ -47,7 +48,7 @@ interface IReferentielService
     // Ressources --------------------------------------------------------
 
     /** Filtres : q (recherche), categorie_id, statut (actif|inactif). */
-    public function listerRessources(array $filtres = [], int $parPage = 15): LengthAwarePaginator;
+    public function listerRessources(array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator;
 
     public function creerRessource(array $data): Ressource;
 

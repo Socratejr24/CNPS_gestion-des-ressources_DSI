@@ -11,6 +11,7 @@ use App\Services\Demandes\Complements;
 use App\Services\Demandes\Journal;
 use App\Services\Demandes\PerimetreReceveurs;
 use App\Services\Interfaces\ITraitementService;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -18,13 +19,13 @@ use Illuminate\Support\Facades\DB;
 
 class TraitementService implements ITraitementService
 {
-    private const RELATIONS = ['demandeur', 'serviceDemandeur', 'departementDemandeur','application', 'destinationDepartement', 'destinationService', 'destinationUtilisateur'];
+    private const RELATIONS = ['demandeur', 'serviceDemandeur', 'departementDemandeur', 'application', 'destinationDepartement', 'destinationService', 'destinationUtilisateur'];
 
     // ==================================================================
     // Listes
     // ==================================================================
 
-    public function lister(User $receveur, string $onglet, array $filtres = [], int $parPage = 15): LengthAwarePaginator
+    public function lister(User $receveur, string $onglet, array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator
     {
         $requete = match ($onglet) {
             'en-cours' => $this->requeteEnCours($receveur),

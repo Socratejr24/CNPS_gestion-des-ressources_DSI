@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Demande;
 use App\Models\Departement;
 use App\Services\Interfaces\IDemandeService;
+use App\Support\Pagination;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -29,7 +30,7 @@ class DemandeController extends Controller
         $soumises = Demande::where('statut', '!=', DemandeStatut::BROUILLON);
 
         return view('admin.demandes.index', [
-            'demandes' => $this->demandes->rechercherPourAdministration($filtres)->paginate(20)->withQueryString(),
+            'demandes' => $this->demandes->rechercherPourAdministration($filtres)->paginate(Pagination::PAR_PAGE)->withQueryString(),
             'filtres' => $filtres,
             'statuts' => array_values(array_filter(DemandeStatut::cases(), fn ($s) => $s !== DemandeStatut::BROUILLON)),
             'types' => TypeDestination::cases(),

@@ -4,7 +4,9 @@ namespace App\Services\Interfaces;
 
 use App\Models\Demande;
 use App\Models\User;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Cycle de vie des demandes côté demandeur (SFD §6 et §7.1).
@@ -17,14 +19,14 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 interface IDemandeService
 {
     /** Filtres : q (référence ou objet), statut. */
-    public function listerPourDemandeur(User $demandeur, array $filtres = [], int $parPage = 15): LengthAwarePaginator;
+    public function listerPourDemandeur(User $demandeur, array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator;
 
     /**
      * Toutes les demandes soumises, pour l'administrateur (SFD §3.3.1). Brouillons exclus.
      * Filtres : q, etat (EN_COURS | TERMINEES | code de statut), departement_id (du demandeur),
      * destination_type, du, au (date de soumission, AAAA-MM-JJ).
      */
-    public function rechercherPourAdministration(array $filtres = []): \Illuminate\Database\Eloquent\Builder;
+    public function rechercherPourAdministration(array $filtres = []): Builder;
 
     /** @return array{total:int, brouillons:int, validation:int, action:int, cloturees:int} */
     public function compteursDemandeur(User $demandeur): array;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Demande;
+use App\Support\Pagination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,7 +20,7 @@ class NotificationController extends Controller
 
         return view('notifications.index', [
             'notifications' => ($nonLues ? $utilisateur->unreadNotifications() : $utilisateur->notifications())
-                ->paginate(20)
+                ->paginate(Pagination::PAR_PAGE)
                 ->withQueryString(),
             'nombreNonLues' => $utilisateur->unreadNotifications()->count(),
             'nonLues' => $nonLues,

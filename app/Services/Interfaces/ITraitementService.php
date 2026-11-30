@@ -4,6 +4,7 @@ namespace App\Services\Interfaces;
 
 use App\Models\Demande;
 use App\Models\User;
+use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
@@ -19,7 +20,7 @@ interface ITraitementService
      *  en-cours  : prises en charge par lui et non terminées ;
      *  terminees : prises en charge par lui et dans un état final.
      */
-    public function lister(User $receveur, string $onglet, array $filtres = [], int $parPage = 15): LengthAwarePaginator;
+    public function lister(User $receveur, string $onglet, array $filtres = [], int $parPage = Pagination::PAR_PAGE): LengthAwarePaginator;
 
     /** @return array{a-prendre:int, en-cours:int} */
     public function compteurs(User $receveur): array;

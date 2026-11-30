@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ApplicationRequest;
 use App\Models\Application;
 use App\Services\Interfaces\IReferentielService;
+use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class ApplicationController extends Controller
         }
 
         return view('applications.index', [
-            'applications' => $this->referentiels->listerApplications($filtres, 15, $utilisateur->id),
+            'applications' => $this->referentiels->listerApplications($filtres, Pagination::PAR_PAGE, $utilisateur->id),
             'filtres' => $filtres,
             'estAdmin' => $utilisateur->estAdministrateur(),
             'compteurs' => [

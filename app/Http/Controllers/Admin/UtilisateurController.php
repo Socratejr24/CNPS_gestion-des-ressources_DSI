@@ -12,6 +12,7 @@ use App\Models\Service;
 use App\Models\User;
 use App\Services\Interfaces\IOrganisationService;
 use App\Services\Interfaces\IUtilisateurService;
+use App\Support\Pagination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -52,7 +53,7 @@ class UtilisateurController extends Controller
         }
 
         return view('admin.utilisateurs.index', [
-            'utilisateurs' => $this->utilisateurs->lister(15, $filtres)->withQueryString(),
+            'utilisateurs' => $this->utilisateurs->lister(Pagination::PAR_PAGE, $filtres)->withQueryString(),
             'compteurs' => [
                 'total' => User::count(),
                 'agents' => User::where('categorie', CategorieUtilisateur::AGENT)->count(),
