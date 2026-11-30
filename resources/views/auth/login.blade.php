@@ -12,6 +12,13 @@
 
     {{-- ===== PANNEAU INSTITUTIONNEL ===== --}}
     <aside class="login-brand">
+        {{-- Photo d'illustration (Pexels, licence libre : voir docs/credits-images.md) et voile aux couleurs CNPS --}}
+        <picture class="login-brand__photo" aria-hidden="true">
+            <source srcset="{{ asset('images/connexion-equipe.webp') }}" type="image/webp">
+            <img src="{{ asset('images/connexion-equipe.jpg') }}" alt="" fetchpriority="high" decoding="async">
+        </picture>
+        <div class="login-brand__voile" aria-hidden="true"></div>
+
         <div class="login-brand__top">
             <div class="login-brand__logo">
                 <img src="{{ asset('images/logo-cnps.jpeg') }}" alt="CNPS — Caisse Nationale de Prévoyance Sociale">
