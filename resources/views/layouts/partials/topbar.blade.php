@@ -14,7 +14,7 @@
             </span>
         </button>
 
-        <h1 class="app-topbar__title">{{ $pageTitle ?? 'Tableau de bord' }}</h1>
+        @include('layouts.partials.fil-ariane', ['pageTitle' => $pageTitle ?? 'Tableau de bord'])
     </div>
 
     <div class="app-topbar__right">

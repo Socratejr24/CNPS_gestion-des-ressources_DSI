@@ -69,26 +69,28 @@
             <table class="demandes-table">
                 <thead>
                     <tr>
-                        <th>Réf.</th>
-                        <th>Objet</th>
-                        <th>Application</th>
-                        <th>Mise à jour</th>
+                        <th>Demande</th>
+                        <th class="demandes-table__col-dest">Destination</th>
                         <th>Statut</th>
-                        <th>Destination</th>
-                        <th class="demandes-table__col-actions">Actions</th>
+                        <th class="demandes-table__col-date">Mise à jour</th>
+                        <th class="demandes-table__col-actions"><span class="sr-only">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($demandes as $demande)
                         <tr>
-                            <td class="demandes-table__ref">
-                                <a href="{{ route('demandes.show', $demande) }}">{{ $demande->reference }}</a>
+                            <td class="demandes-table__demande">
+                                <a href="{{ route('demandes.show', $demande) }}" class="demandes-table__objet">{{ $demande->objet }}</a>
+                                <span class="demandes-table__sous">
+                                    <span class="demandes-table__ref">{{ $demande->reference }}</span>
+                                    @if($demande->application)
+                                        <span aria-hidden="true">·</span> {{ $demande->application->nom }}
+                                    @endif
+                                </span>
                             </td>
-                            <td class="demandes-table__objet">{{ $demande->objet }}</td>
-                            <td class="demandes-table__muted">{{ $demande->application?->nom ?? '—' }}</td>
-                            <td>{{ $demande->updated_at->format('d/m/Y') }}</td>
-                            <td>@include('demandes.partials.statut', ['statut' => $demande->statut])</td>
-                            <td class="demandes-table__muted">{{ $demande->destination_type ? $demande->libelleDestination() : '—' }}</td>
+                            <td class="demandes-table__muted demandes-table__col-dest">{{ $demande->destination_type ? $demande->libelleDestination() : '—' }}</td>
+                            <td class="demandes-table__nowrap">@include('demandes.partials.statut', ['statut' => $demande->statut])</td>
+                            <td class="demandes-table__col-date">{{ $demande->updated_at->format('d/m/Y') }}</td>
                             <td class="demandes-table__col-actions">
                                 <div class="demandes-table__actions">
                                     <a href="{{ route('demandes.show', $demande) }}" class="demandes-table__action--btn view" title="Voir {{ $demande->reference }}">

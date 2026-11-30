@@ -53,7 +53,7 @@
             @if($recherche)
                 <a href="{{ route('applications.index', $miennes ? ['miennes' => 1] : []) }}" class="adm-link">Réinitialiser</a>
             @endif
-            <x-button type="submit" variant="outline" size="sm" icon="filter">Filtrer</x-button>
+            <x-button type="submit" variant="primary" size="sm" icon="filter">Filtrer</x-button>
         </div>
     </form>
 

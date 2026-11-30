@@ -57,7 +57,7 @@
 }
 
 .toast__title {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.875rem;
     font-weight: 600;
     color: #1b2140;

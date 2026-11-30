@@ -99,16 +99,51 @@
     width: 100%;
 }
 
-.app-topbar__title {
-    font-family: 'Poppins', 'Inter', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #1b2140;
+/* Fil d'Ariane : rubrique › liste › page courante */
+.app-fil { min-width: 0; }
+.app-fil__liste {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
+.app-fil__etape {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    color: #8a8fab;
+    font-weight: 500;
+}
+.app-fil__etape + .app-fil__etape::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid #b4b8cf;
+    border-top: 1.5px solid #b4b8cf;
+    transform: rotate(45deg);
+    margin-right: 0.3rem;
+    flex-shrink: 0;
+}
+.app-fil__lien {
+    color: #6b7190;
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 0.15rem 0.3rem;
+    margin: 0 -0.3rem;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+.app-fil__lien:hover { color: #27357e; background: #f0f2fa; }
+.app-fil__etape--courante {
+    color: #1b2140;
+    font-weight: 650;
+    overflow: hidden;
+}
+.app-fil__etape--courante span { overflow: hidden; text-overflow: ellipsis; }
 
 .app-topbar__right {
     display: flex;
@@ -190,7 +225,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-weight: 600;
     font-size: 0.8rem;
     flex-shrink: 0;
@@ -258,7 +293,7 @@
     margin-bottom: 0.35rem;
 }
 .app-user-menu__name {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-weight: 600;
     font-size: 0.9rem;
     color: #1b2140;
@@ -353,7 +388,7 @@
     flex-shrink: 0;
 }
 .app-drawer__title {
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1.1rem;
     font-weight: 600;
     color: #1b2140;
@@ -478,7 +513,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-weight: 700;
     font-size: 2rem;
     margin: 0 auto 1rem;
@@ -487,7 +522,7 @@
     overflow: hidden;
 }
 .profile-hero__name {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1.15rem;
     font-weight: 600;
     color: #1b2140;
@@ -651,7 +686,7 @@
 }
 .app-modal__icon svg { width: 32px; height: 32px; }
 .app-modal__title {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1.2rem;
     font-weight: 600;
     color: #1b2140;
@@ -671,7 +706,7 @@
 .app-modal__btn {
     padding: 0.7rem 1.4rem;
     border-radius: 10px;
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
@@ -708,7 +743,7 @@
     flex-wrap: wrap;
 }
 .app-footer__version {
-    font-family: 'Inter', monospace;
+    font-family: var(--police-texte); font-variant-numeric: tabular-nums;
     font-size: 0.7rem;
     padding: 0.15rem 0.4rem;
     background: #f5f6fa;
@@ -772,7 +807,9 @@
 }
 @media (max-width: 640px) {
     .app-topbar { padding: 0.75rem 1rem; }
-    .app-topbar__title { font-size: 0.95rem; }
+    /* Sur mobile : seule la page courante. */
+    .app-fil__etape:not(.app-fil__etape--courante) { display: none; }
+    .app-fil__etape + .app-fil__etape::before { display: none; }
     .app-topbar__user-text { display: none; }
     .app-topbar__user { padding: 0.35rem; }
     .app-drawer { max-width: 100%; }
@@ -850,7 +887,7 @@
     background: #fff3e0;
     color: #de7c0f;
 }
-.inactivite-modal__titre { margin: 0 0 0.5rem; font-family: 'Poppins', 'Inter', sans-serif; font-size: 1.2rem; font-weight: 600; color: #1b2140; }
+.inactivite-modal__titre { margin: 0 0 0.5rem; font-family: var(--police-titre); font-size: 1.2rem; font-weight: 600; color: #1b2140; }
 .inactivite-modal__texte { margin: 0 0 1.4rem; font-size: 0.9rem; line-height: 1.55; color: #6b7190; }
 .inactivite-modal__compteur { font-size: 1.05rem; color: #c26c0b; font-variant-numeric: tabular-nums; }
 .inactivite-modal__actions { display: flex; gap: 0.6rem; }
@@ -861,7 +898,7 @@
     border-radius: 10px;
     background: #27357e;
     color: #ffffff;
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.9rem;
     font-weight: 600;
 }

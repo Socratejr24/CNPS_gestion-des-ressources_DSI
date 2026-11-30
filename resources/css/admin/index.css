@@ -22,9 +22,10 @@
 }
 
 .adm-title {
-    font-family: 'Poppins', 'Inter', sans-serif;
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-family: var(--police-titre);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     color: #1b2140;
     margin: 0 0 0.25rem;
     display: flex;
@@ -67,34 +68,61 @@
     gap: 0.75rem;
 }
 
+/*
+ * Cartes de chiffres de l'administration : même allure que les KPI du tableau de bord
+ * (libellé en petites capitales avec pastille au-dessus, chiffre en grand). Le HTML place
+ * le chiffre avant le libellé : column-reverse les inverse à l'affichage.
+ */
 .adm-kpi {
     display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    padding: 0.9rem 1.1rem;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    padding: 1.1rem 1.25rem;
     background: #ffffff;
     border: 1px solid #e2e5f0;
     border-radius: 12px;
     text-decoration: none;
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
-.adm-kpi:hover { border-color: #27357e; transform: translateY(-1px); }
+a.adm-kpi:hover {
+    border-color: #c9cfe6;
+    box-shadow: 0 4px 16px rgba(39, 53, 126, 0.08);
+    transform: translateY(-1px);
+}
 
 .adm-kpi__value {
-    font-family: 'Poppins', 'Inter', sans-serif;
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: #1b2140;
-    line-height: 1.2;
+    font-family: var(--police-titre);
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #27357e;
+    line-height: 1;
+    letter-spacing: -0.02em;
 }
 
 .adm-kpi__label {
-    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     color: #6b7190;
+    line-height: 1.35;
+}
+.adm-kpi__label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #27357e;
+    flex-shrink: 0;
 }
 
-.adm-kpi--alerte { border-color: #f3c27e; background: #fff8ee; }
+.adm-kpi--alerte { border-color: #f3d3a6; background: linear-gradient(180deg, #fffaf2, #ffffff); }
 .adm-kpi--alerte .adm-kpi__value { color: #c26c0b; }
+.adm-kpi--alerte .adm-kpi__label::before { background: #de7c0f; }
 
 /* ===== Filtres ===== */
 .adm-filters {
@@ -110,17 +138,46 @@
 
 .adm-filters__search,
 .adm-filters__select {
+    height: 40px;
     border: 1px solid #e2e5f0;
-    border-radius: 9px;
-    padding: 0.55rem 0.85rem;
+    border-radius: 10px;
+    padding: 0 0.85rem;
     font-size: 0.85rem;
     color: #1b2140;
-    background: #ffffff;
+    background-color: #ffffff;
     box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.adm-filters__search::placeholder { color: #9ca1bd; }
+.adm-filters__search:hover,
+.adm-filters__select:hover { border-color: #cdd2e4; }
+
+/* Listes déroulantes : même apparence partout (pas le style natif du navigateur). */
+select.adm-filters__select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7190' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 16px;
+    text-overflow: ellipsis;
 }
 
+/* Champ de recherche avec loupe */
+input.adm-filters__search {
+    padding-left: 2.3rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca1bd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 0.8rem center;
+    background-size: 16px;
+}
+
+input[type="date"].adm-filters__select { color: #1b2140; }
+input[type="date"].adm-filters__select::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
+
 .adm-filters__search { flex: 1 1 260px; min-width: 200px; }
-.adm-filters__select { flex: 0 1 190px; min-width: 150px; }
+.adm-filters__select { flex: 0 1 200px; min-width: 150px; }
 
 .adm-filters__search:focus,
 .adm-filters__select:focus {
@@ -146,6 +203,8 @@
     gap: 0.75rem;
     margin-left: auto;
 }
+/* Bouton Filtrer à la hauteur des champs. */
+.adm-filters__actions .btn { height: 40px; padding-inline: 1.1rem; }
 
 /* ===== Cartes ===== */
 .adm-card {
@@ -164,7 +223,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.95rem;
     font-weight: 600;
     color: #1b2140;
@@ -217,7 +276,7 @@
     border-radius: 50%;
     background: #e1e6fb;
     color: #27357e;
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.8rem;
     font-weight: 600;
 }
@@ -293,7 +352,7 @@
 }
 
 .adm-form__section-title {
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.9rem;
     font-weight: 600;
     margin: 0 0 0.2rem;
@@ -458,7 +517,7 @@
     align-items: center;
     gap: 0.5rem;
     margin: 0;
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-weight: 600;
     color: #1b2140;
 }
@@ -468,7 +527,7 @@
 .org-desc { margin: 0.2rem 0 0; font-size: 0.8rem; color: #6b7190; }
 
 .org-code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--police-texte); font-variant-numeric: tabular-nums;
     font-size: 0.7rem;
     font-weight: 600;
     padding: 0.1rem 0.4rem;
@@ -557,7 +616,7 @@
     text-align: center;
     color: #6b7190;
 }
-.org-empty-state h3 { margin: 0; font-family: 'Poppins', 'Inter', sans-serif; color: #1b2140; }
+.org-empty-state h3 { margin: 0; font-family: var(--police-titre); color: #1b2140; }
 .org-empty-state p { margin: 0 0 0.5rem; font-size: 0.85rem; }
 
 .org-link-list {
@@ -600,7 +659,7 @@
     border: 0;
     border-bottom: 2px solid transparent;
     background: none;
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.875rem;
     font-weight: 500;
     color: #6b7190;

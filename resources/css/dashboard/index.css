@@ -26,7 +26,7 @@
 }
 
 .dash-welcome__title {
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1.25rem;
     font-weight: 600;
     margin: 0 0 0.25rem;
@@ -75,6 +75,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     gap: 1rem;
+    /* Chaque colonne garde sa hauteur : pas de grand vide sous une liste courte. */
+    align-items: start;
 }
 
 @media (max-width: 1024px) {
@@ -103,7 +105,7 @@
 }
 
 .dash-block__title {
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.95rem;
     font-weight: 600;
     color: #1b2140;
@@ -134,7 +136,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.78rem;
     font-weight: 600;
     color: #27357e;
@@ -206,7 +208,7 @@
 }
 
 .dash-item__title {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.83rem;
     font-weight: 600;
     color: #1b2140;
@@ -280,7 +282,7 @@
 }
 
 .dash-info__title {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.9rem;
     font-weight: 600;
     margin: 0 0 0.15rem;
@@ -374,7 +376,14 @@
     gap: 1rem;
 }
 @media (max-width: 1100px) { .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px)  { .dash-kpis { grid-template-columns: 1fr; } }
+/* Sur téléphone : deux cartes par ligne, plus compactes. */
+@media (max-width: 520px)  {
+    .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+    .dash-kpis .kpi { padding: 0.9rem; }
+    .dash-kpis .kpi__icon { display: none; }
+    .dash-kpis .kpi__value { font-size: 1.5rem; }
+    .dash-kpis .kpi__hint { font-size: 0.72rem; }
+}
 
 /* Graphiques */
 .dash-charts-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
@@ -428,7 +437,7 @@
 .dash-travail__tuile:hover { border-color: #27357e; transform: translateY(-1px); }
 .dash-travail__tuile--actif { border-color: #f3c27e; background: #fffaf2; }
 .dash-travail__texte { flex: 1; display: flex; flex-direction: column; }
-.dash-travail__valeur { font-family: 'Poppins', 'Inter', sans-serif; font-size: 1.35rem; font-weight: 600; line-height: 1.2; color: #1b2140; }
+.dash-travail__valeur { font-family: var(--police-titre); font-size: 1.35rem; font-weight: 600; line-height: 1.2; color: #1b2140; }
 .dash-travail__label { font-size: 0.8rem; color: #6b7190; }
 .dash-travail__fleche { color: #9aa0bb; }
 

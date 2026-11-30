@@ -10,7 +10,7 @@
 
 .form-label {
     display: block;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.8125rem;
     font-weight: 600;
     color: #1b2140;
@@ -28,7 +28,7 @@
     border: 1px solid #e2e5f0;
     border-radius: 9px;
     padding: 0.65rem 0.85rem;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.875rem;
     line-height: 1.4;
     color: #1b2140;
@@ -74,7 +74,7 @@
 textarea.form-control {
     min-height: 90px;
     resize: vertical;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--police-texte);
 }
 
 /* --- Select --- */

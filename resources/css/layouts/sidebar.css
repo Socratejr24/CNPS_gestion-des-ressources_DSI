@@ -46,7 +46,7 @@
 }
 
 .app-sidebar__brand-title {
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-weight: 600;
     font-size: 0.95rem;
     color: #ffffff;
@@ -104,7 +104,7 @@
 }
 
 .app-sidebar__section-label {
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.7rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -120,7 +120,7 @@
 }
 
 .app-sidebar__sub-label {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.62rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -190,7 +190,7 @@
 .app-sidebar__badge {
     background: #de7c0f;
     color: #ffffff;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.68rem;
     font-weight: 700;
     padding: 0.15rem 0.45rem;
@@ -241,7 +241,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-weight: 600;
     font-size: 0.85rem;
     color: #ffffff;

@@ -93,7 +93,7 @@
             @if($filtresActifs)
                 <a href="{{ route('admin.utilisateurs.index') }}" class="adm-link">Réinitialiser</a>
             @endif
-            <x-button type="submit" variant="outline" size="sm" icon="filter">Filtrer</x-button>
+            <x-button type="submit" variant="primary" size="sm" icon="filter">Filtrer</x-button>
         </div>
     </form>
 

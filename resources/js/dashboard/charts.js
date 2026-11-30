@@ -8,7 +8,8 @@ export function initDashboardCharts() {
     const data = window.dashboardData || {};
     if (!data.statuts) return;
 
-    const fontFamily = "'Inter', system-ui, sans-serif";
+    // Même police que l'application (embarquée par app.css).
+    const fontFamily = "'Plus Jakarta Sans Variable', system-ui, sans-serif";
 
     // ============================================
     // 1. Donut : répartition par statut
@@ -31,15 +32,14 @@ export function initDashboardCharts() {
                 markers: { width: 8, height: 8, radius: 4 },
                 itemMargin: { horizontal: 6, vertical: 4 },
             },
-            dataLabels: {
-                enabled: true,
-                formatter: (val) => `${Math.round(val)}%`,
-                style: { fontSize: '11px', fontWeight: 600 },
-            },
+            // Pas de pourcentages sur l'anneau (illisibles sur les petites parts) : ils sont
+            // donnés au survol, avec le nombre de demandes.
+            dataLabels: { enabled: false },
+            stroke: { width: 3, colors: ['#ffffff'] },
             plotOptions: {
                 pie: {
                     donut: {
-                        size: '70%',
+                        size: '74%',
                         labels: {
                             show: true,
                             total: {
@@ -60,7 +60,12 @@ export function initDashboardCharts() {
                 },
             },
             tooltip: {
-                y: { formatter: (val) => `${val} demande(s)` },
+                y: {
+                    formatter: (val, { globals }) => {
+                        const total = globals.seriesTotals.reduce((a, b) => a + b, 0) || 1;
+                        return `${val} demande(s) · ${Math.round((val / total) * 100)} %`;
+                    },
+                },
             },
         }).render();
     }
@@ -88,7 +93,11 @@ export function initDashboardCharts() {
                 axisTicks: { show: false },
             },
             yaxis: {
+                min: 0,
+                forceNiceScale: true,
                 labels: {
+                    // Nombre de demandes : entiers uniquement.
+                    formatter: (val) => Math.round(val),
                     style: { fontSize: '11px', colors: '#6b7190' },
                 },
             },
@@ -102,8 +111,9 @@ export function initDashboardCharts() {
                     stops: [0, 100],
                 },
             },
+            // monotoneCubic : courbe lissée sans dépassement (pas de creux sous zéro).
             stroke: {
-                curve: 'smooth',
+                curve: 'monotoneCubic',
                 width: 3,
             },
             markers: {

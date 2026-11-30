@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\ActionDemande;
 use App\Enums\DemandeStatut;
 use App\Enums\TypeDestination;
+use App\Exceptions\RegleMetierException;
 use App\Traits\HasAuditFields;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -43,7 +45,7 @@ class Demande extends Model
     {
         static::deleting(function (Demande $demande) {
             if ($demande->getOriginal('statut') !== DemandeStatut::BROUILLON) {
-                throw new \App\Exceptions\RegleMetierException('Seule une demande en brouillon peut être supprimée.');
+                throw new RegleMetierException('Seule une demande en brouillon peut être supprimée.');
             }
         });
     }
@@ -127,7 +129,7 @@ class Demande extends Model
     /** Dernière demande d'informations complémentaires (question posée au demandeur). */
     public function derniereQuestion(): ?DemandeEvenement
     {
-        return $this->evenements->where('action', \App\Enums\ActionDemande::DEMANDE_INFORMATIONS)->last();
+        return $this->evenements->where('action', ActionDemande::DEMANDE_INFORMATIONS)->last();
     }
 
     /** Département du demandeur figé à la soumission (présent aussi pour un N+2, qui n'a pas de service). */
@@ -161,14 +163,26 @@ class Demande extends Model
         return $this->statut === DemandeStatut::BROUILLON;
     }
 
-    /** Libellé de la destination, ex. « Service : Réseaux ». */
+    /**
+     * Libellé de la destination, ex. « Service : Réseaux ». Le type n'est pas répété quand
+     * le nom le contient déjà : « Service Développement IT », et non « Service : Service… ».
+     */
     public function libelleDestination(): string
     {
-        return match ($this->destination_type) {
-            TypeDestination::DEPARTEMENT => 'Département : '.($this->destinationDepartement?->libelle ?? '—'),
-            TypeDestination::SERVICE => 'Service : '.($this->destinationService?->libelle ?? '—'),
-            TypeDestination::UTILISATEUR => 'Utilisateur : '.($this->destinationUtilisateur?->nomComplet() ?? '—'),
-            default => 'Non renseignée',
+        [$type, $nom] = match ($this->destination_type) {
+            TypeDestination::DEPARTEMENT => ['Département', $this->destinationDepartement?->libelle],
+            TypeDestination::SERVICE => ['Service', $this->destinationService?->libelle],
+            TypeDestination::UTILISATEUR => ['Utilisateur', $this->destinationUtilisateur?->nomComplet()],
+            default => [null, null],
         };
+
+        if ($type === null) {
+            return 'Non renseignée';
+        }
+        if ($nom === null) {
+            return $type.' : —';
+        }
+
+        return mb_stripos($nom, $type) === 0 ? $nom : $type.' : '.$nom;
     }
 }

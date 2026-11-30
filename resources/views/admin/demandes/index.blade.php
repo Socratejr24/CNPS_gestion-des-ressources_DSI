@@ -78,7 +78,7 @@
             @if($filtresActifs)
                 <a href="{{ route('admin.demandes.index') }}" class="adm-link">Réinitialiser</a>
             @endif
-            <x-button type="submit" variant="outline" size="sm" icon="filter">Filtrer</x-button>
+            <x-button type="submit" variant="primary" size="sm" icon="filter">Filtrer</x-button>
         </div>
     </form>
     @error('au')<p class="form-error">{{ $message }}</p>@enderror
@@ -99,11 +99,11 @@
                         <span class="adm-cell-sub">{{ $demande->libelleRattachementDemandeur() }}</span>
                     </td>
                     <td>
-                        <span class="adm-cell-main">{{ $demande->libelleDestination() }}</span>
+                        <span class="adm-cell-main nowrap">{{ $demande->libelleDestination() }}</span>
                         @if($demande->receveur)<span class="adm-cell-sub">Receveur : {{ $demande->receveur->nomComplet() }}</span>@endif
                     </td>
                     <td>@include('demandes.partials.statut', ['statut' => $demande->statut])</td>
-                    <td>
+                    <td class="nowrap">
                         {{ $demande->soumise_le?->format('d/m/Y') }}
                         <span class="adm-cell-sub">mise à jour {{ $demande->updated_at->diffForHumans() }}</span>
                     </td>

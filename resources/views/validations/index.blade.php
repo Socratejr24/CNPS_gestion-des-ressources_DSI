@@ -37,7 +37,7 @@
             @if(filled($filtres['q'] ?? null))
                 <a href="{{ route('validations.index', $onglet === 'traitees' ? ['onglet' => 'traitees'] : []) }}" class="adm-link">Réinitialiser</a>
             @endif
-            <x-button type="submit" variant="outline" size="sm" icon="search">Rechercher</x-button>
+            <x-button type="submit" variant="primary" size="sm" icon="search">Rechercher</x-button>
         </div>
     </form>
 
@@ -57,7 +57,7 @@
                         <span class="adm-cell-sub">{{ $demande->libelleRattachementDemandeur() }}</span>
                     </td>
                     <td>@include('demandes.partials.statut', ['statut' => $demande->statut])</td>
-                    <td>
+                    <td class="nowrap">
                         {{ $demande->soumise_le?->format('d/m/Y') }}
                         @if($onglet === 'a-valider' && $demande->soumise_le)
                             <span class="adm-cell-sub">{{ $demande->soumise_le->diffForHumans() }}</span>

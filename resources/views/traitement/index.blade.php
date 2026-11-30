@@ -48,7 +48,7 @@
             @if(filled($filtres['q'] ?? null))
                 <a href="{{ route('traitement.index', $onglet !== 'a-prendre' ? ['onglet' => $onglet] : []) }}" class="adm-link">Réinitialiser</a>
             @endif
-            <x-button type="submit" variant="outline" size="sm" icon="search">Rechercher</x-button>
+            <x-button type="submit" variant="primary" size="sm" icon="search">Rechercher</x-button>
         </div>
     </form>
 
@@ -67,7 +67,7 @@
                     </td>
                     <td class="adm-cell-sub">{{ $demande->libelleDestination() }}</td>
                     <td>@include('demandes.partials.statut', ['statut' => $demande->statut])</td>
-                    <td>
+                    <td class="nowrap">
                         @if($onglet === 'a-prendre')
                             {{ $demande->updated_at->format('d/m/Y') }}
                             <span class="adm-cell-sub">{{ $demande->updated_at->diffForHumans() }}</span>

@@ -72,7 +72,7 @@
 
 .login-brand__title {
     margin: 0;
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: clamp(1.6rem, 2.3vw, 2.2rem);
     text-wrap: balance;
     font-weight: 700;
@@ -166,7 +166,7 @@
 
 .login-head__title {
     margin: 0 0 0.35rem;
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1.75rem;
     font-weight: 600;
     color: #1b2140;
@@ -199,7 +199,7 @@
     border: 0;
     border-radius: 9px;
     background: transparent;
-    font-family: 'Inter Variable', 'Inter', sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.875rem;
     font-weight: 600;
     color: #6b7190;
@@ -287,7 +287,7 @@
     border: 0;
     border-radius: 10px;
     background: transparent;
-    font-family: 'Inter Variable', 'Inter', sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.95rem;
     color: #1b2140;
 }
@@ -333,7 +333,7 @@
     border-radius: 10px;
     background: #27357e;
     color: #ffffff;
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.95rem;
     font-weight: 600;
     transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;

@@ -20,9 +20,10 @@
 }
 
 .demandes-title {
-    font-family: 'Poppins', 'Inter', sans-serif;
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-family: var(--police-titre);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     color: #1b2140;
     margin: 0 0 0.25rem;
 }
@@ -41,7 +42,7 @@
     border-radius: 9px;
     background: #27357e;
     color: #ffffff;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
@@ -66,7 +67,7 @@
     background: #ffffff;
     color: #27357e;
     border: 1px solid #e2e5f0;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
@@ -103,7 +104,7 @@
     border: 1px solid #e2e5f0;
     border-radius: 9px;
     padding: 0.6rem 0.85rem;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.85rem;
     color: #1b2140;
     background: #ffffff;
@@ -121,7 +122,7 @@
     border: 1px solid #e2e5f0;
     border-radius: 9px;
     padding: 0.6rem 2.25rem 0.6rem 0.85rem;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.85rem;
     color: #1b2140;
     background: #ffffff;
@@ -149,7 +150,7 @@
     border-radius: 7px;
     background: transparent;
     color: #6b7190;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.8rem;
     font-weight: 500;
     text-decoration: none;
@@ -169,7 +170,7 @@
     border-radius: 9px;
     background: #27357e;
     color: #ffffff;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
@@ -191,7 +192,7 @@
 .demandes-table {
     width: 100%;
     border-collapse: collapse;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.85rem;
 }
 
@@ -233,18 +234,51 @@
     background: #f9fafc;
 }
 
-.demandes-table__ref {
-    font-family: 'Inter', monospace;
-    font-weight: 600;
-    color: #27357e;
-    font-size: 0.8rem;
-}
+/* Cellule « Demande » : objet (lien) puis référence · application */
+.demandes-table__demande { min-width: 260px; }
 
 .demandes-table__objet {
-    font-weight: 500;
-    max-width: 240px;
+    display: block;
+    max-width: 380px;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: #1b2140;
+    text-decoration: none;
+}
+.demandes-table__objet:hover { color: #27357e; text-decoration: underline; text-underline-offset: 3px; }
+
+.demandes-table__sous {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.78rem;
+    color: #8a8fab;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 380px;
+}
+
+.demandes-table__ref {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: #4b5280;
+}
+
+.demandes-table__nowrap,
+.demandes-table__col-date {
+    white-space: nowrap;
+}
+.demandes-table__col-date { color: #6b7190; font-variant-numeric: tabular-nums; }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
     white-space: nowrap;
 }
 
@@ -313,7 +347,7 @@
 }
 
 .demandes-empty__title {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1.1rem;
     font-weight: 600;
     color: #1b2140;
@@ -438,7 +472,7 @@
 }
 
 .modal__title {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1.15rem;
     font-weight: 600;
     color: #1b2140;
@@ -491,7 +525,7 @@
 
 .form-label {
     display: block;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.8rem;
     font-weight: 600;
     color: #1b2140;
@@ -508,7 +542,7 @@
     border: 1px solid #e2e5f0;
     border-radius: 9px;
     padding: 0.65rem 0.85rem;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.85rem;
     color: #1b2140;
     background: #ffffff;
@@ -525,7 +559,7 @@
 textarea.form-control {
     min-height: 90px;
     resize: vertical;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--police-texte);
 }
 
 select.form-control {
@@ -678,7 +712,7 @@ select.form-control {
 }
 
 .drawer__title {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1.15rem;
     font-weight: 600;
     color: #1b2140;
@@ -725,7 +759,13 @@ select.form-control {
     gap: 1rem;
 }
 @media (max-width: 1100px) { .demandes-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px)  { .demandes-kpis { grid-template-columns: 1fr; } }
+@media (max-width: 520px)  {
+    .demandes-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+    .demandes-kpis .kpi { padding: 0.9rem; }
+    .demandes-kpis .kpi__icon { display: none; }
+    .demandes-kpis .kpi__value { font-size: 1.5rem; }
+    .demandes-kpis .kpi__hint { font-size: 0.72rem; }
+}
 
 /* ===== TABLEAU : ajustements ===== */
 .demandes-table-wrapper { overflow-x: auto; }
@@ -796,7 +836,7 @@ a.demandes-btn-primary { text-decoration: none; }
 .dem-actions-card .adm-card__body { display: flex; flex-direction: column; gap: 0.5rem; }
 
 /* Détail */
-.dem-ref { margin: 0 0 0.2rem; font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; font-weight: 600; color: #6b7190; }
+.dem-ref { margin: 0 0 0.2rem; font-family: var(--police-texte); font-variant-numeric: tabular-nums; font-size: 0.8rem; font-weight: 600; color: #6b7190; }
 .dem-header-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .dem-header-actions form { margin: 0; }
 .dem-texte { margin-top: 1rem; }
@@ -884,3 +924,30 @@ a.adm-tab { text-decoration: none; }
 
 /* Lien « ajouter une application » sous la liste */
 .dem-lien-ajout { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: -0.4rem; padding: 0; border: 0; background: none; cursor: pointer; color: #27357e; }
+
+/* Téléphone : filtres pleine largeur ; le tableau ne garde que demande, statut et actions. */
+@media (max-width: 640px) {
+    .demandes-filters__select { width: 100%; flex: 1 1 100%; }
+    .demandes-filters__actions { width: 100%; justify-content: flex-end; }
+    /* Tableau en liste de cartes : objet et référence, puis statut et actions. */
+    .demandes-table { min-width: 0; }
+    .demandes-table thead { display: none; }
+    .demandes-table tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem 0.75rem;
+        padding: 0.9rem 1rem;
+        border-bottom: 1px solid #eef0f6;
+    }
+    .demandes-table tbody tr:last-child { border-bottom: 0; }
+    .demandes-table tbody td,
+    .demandes-table tbody td:first-child,
+    .demandes-table tbody td:last-child { padding: 0; border: 0; }
+    .demandes-table__demande { flex: 1 1 100%; min-width: 0; }
+    .demandes-table__objet,
+    .demandes-table__sous { max-width: 100%; }
+    .demandes-table__col-dest,
+    .demandes-table__col-date { display: none; }
+    .demandes-table__col-actions { margin-left: auto; width: auto; }
+}

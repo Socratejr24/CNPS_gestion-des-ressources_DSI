@@ -19,7 +19,7 @@
 }
 
 .card__title {
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1rem;
     font-weight: 600;
     color: #1b2140;
@@ -121,7 +121,7 @@
 }
 
 .kpi__value {
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1.75rem;
     font-weight: 700;
     color: #1b2140;

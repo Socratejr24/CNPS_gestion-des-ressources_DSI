@@ -11,7 +11,7 @@
 .table {
     width: 100%;
     border-collapse: collapse;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--police-texte);
     font-size: 0.875rem;
     background: #ffffff;
 }
@@ -122,7 +122,7 @@
 }
 
 .table__empty-title {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1rem;
     font-weight: 600;
     color: #1b2140;

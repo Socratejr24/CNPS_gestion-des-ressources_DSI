@@ -2,11 +2,8 @@
    Point d'entrée CSS global (Tailwind CSS v4)
    ============================================ */
 
-/* Polices embarquées (fonctionne sans accès Internet) */
-@import "@fontsource-variable/inter";
-@import "@fontsource/poppins/500.css";
-@import "@fontsource/poppins/600.css";
-@import "@fontsource/poppins/700.css";
+/* Police embarquée (fonctionne sans accès Internet) : Plus Jakarta Sans, variable 200–800. */
+@import "@fontsource-variable/plus-jakarta-sans";
 
 @import "tailwindcss";
 
@@ -27,8 +24,17 @@
     --color-cnps-border: #E2E5F0;
     --color-cnps-error: #C8102E;
 
-    --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
-    --font-heading: 'Poppins', 'Inter Variable', sans-serif;
+    --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-heading: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/*
+ * Typographie : variables utilisées par toutes les feuilles de style (pages et composants).
+ * Changer de police = modifier ces deux lignes (et l'@import ci-dessus).
+ */
+:root {
+    --police-texte: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --police-titre: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 /* Composants Blade (x-card, x-button, x-badge...) : chargés sur toutes les pages */
@@ -48,13 +54,36 @@
 
 /* --- Base --- */
 html, body {
-    font-family: var(--font-sans);
+    font-family: var(--police-texte);
     background: var(--color-cnps-bg);
     color: var(--color-cnps-text);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Plus Jakarta Sans a une espace étroite : on aère légèrement les mots. */
+    word-spacing: 0.06em;
+}
+
+/* Titres : un peu plus serrés, comme il convient à une police géométrique en gras. */
+h1, h2, h3, h4 {
+    font-family: var(--police-titre);
+    letter-spacing: -0.015em;
+}
+
+/* Chiffres alignés dans les tableaux, compteurs et références. */
+table, .tabular, [class*="__valeur"], [class*="__value"], [class*="-ref"] {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Les champs de formulaire héritent de la police (le navigateur impose sinon la sienne). */
+button, input, select, textarea {
+    font-family: inherit;
 }
 
 /* Tailwind v4 : les boutons reprennent le curseur pointeur */
 button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
 }
+
+/* Utilitaire : cellule ou texte qui ne passe jamais à la ligne (dates, statuts). */
+.nowrap { white-space: nowrap; }

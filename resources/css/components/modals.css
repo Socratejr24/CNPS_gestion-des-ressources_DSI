@@ -55,7 +55,7 @@
 }
 
 .modal__title {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--police-titre);
     font-size: 1.05rem;
     font-weight: 600;
     color: #1b2140;
