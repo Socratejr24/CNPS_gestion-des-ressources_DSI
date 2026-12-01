@@ -194,18 +194,22 @@
                             @error('destination_service_id')<p class="form-error">{{ $message }}</p>@enderror
                         </div>
 
-                        <div x-show="type === 'UTILISATEUR'" x-cloak class="form-group">
-                            <label class="form-label form-label--required" for="destination_utilisateur_id">Utilisateur destinataire</label>
-                            <select id="destination_utilisateur_id" name="destination_utilisateur_id" class="form-control">
-                                <option value="">— Choisir —</option>
-                                @foreach($receveurs as $r)
-                                    <option value="{{ $r->id }}" @selected((int) old('destination_utilisateur_id', $demande?->destination_utilisateur_id) === $r->id)>
-                                        {{ $r->nomComplet() }} · {{ $r->service?->libelle }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <p class="form-hint">Seuls les utilisateurs ayant le rôle Receveur sont proposés.</p>
-                            @error('destination_utilisateur_id')<p class="form-error">{{ $message }}</p>@enderror
+                        <div x-show="type === 'UTILISATEUR'" x-cloak>
+                            <x-form.liste-recherche
+                                name="destination_utilisateur_id"
+                                label="Utilisateur destinataire"
+                                required
+                                :options="$receveurs->map(fn ($r) => [
+                                    'valeur' => $r->id,
+                                    'libelle' => $r->nomComplet(),
+                                    'detail' => $r->service?->libelle,
+                                    'recherche' => $r->identifiant.' '.$r->email,
+                                ])"
+                                :selected="$demande?->destination_utilisateur_id"
+                                recherche="Rechercher un nom, un service, un matricule…"
+                                aucun="Aucun receveur ne correspond à cette recherche."
+                                hint="Seuls les utilisateurs ayant le rôle Receveur sont proposés."
+                                :error="$errors->first('destination_utilisateur_id')" />
                         </div>
                         @endif
                     </div>

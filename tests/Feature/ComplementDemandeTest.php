@@ -139,6 +139,33 @@ class ComplementDemandeTest extends TestCase
         $this->assertSame($autre->id, $demande->refresh()->destination_service_id);
     }
 
+    public function test_modifier_et_renvoyer_apres_une_question_du_n2(): void
+    {
+        $demande = $this->demandeSoumise();
+        $this->actingAs($this->chef)->post("/demandes/{$demande->id}/valider");
+        $this->actingAs($this->responsable)->post("/demandes/{$demande->id}/informations", ['question' => 'Un seul écran suffit-il ?']);
+        $this->assertSame(DemandeStatut::INFO_COMPLEMENTAIRE_DEMANDEE, $demande->refresh()->statut);
+
+        $this->actingAs($this->agent)->get("/demandes/{$demande->id}")
+            ->assertOk()->assertSee('Modifier la demande')->assertSee(route('demandes.completer', $demande), false);
+
+        $this->actingAs($this->agent)->put("/demandes/{$demande->id}/completer", $this->formulaire($demande, [
+            'lignes' => [['ressource_id' => $this->ressource->id, 'quantite' => 2]],
+            'reponse' => 'Deux écrans, quantité corrigée.',
+        ]))->assertSessionHasNoErrors();
+
+        // L'e-mail de la question rappelle la possibilité de modifier la demande.
+        $question = new EvenementDemande($demande->refresh(), 'Informations demandées', 'Un seul écran suffit-il ?', 'message', 'orange', ActionDemande::DEMANDE_INFORMATIONS->value);
+        $mail = $question->toMail($this->agent);
+        $this->assertSame('Répondre ou modifier la demande', $mail->actionText);
+        $this->assertStringContainsString('modifier votre demande', implode(' ', $mail->introLines));
+
+        // Retour au N+2, sans refaire la validation N+1.
+        $demande->refresh();
+        $this->assertSame(DemandeStatut::EN_ATTENTE_N2, $demande->statut);
+        $this->assertSame(2, $demande->lignes()->sole()->quantite_demandee);
+    }
+
     public function test_destination_figee_si_la_question_vient_du_receveur(): void
     {
         $autre = Service::factory()->create(['libelle' => 'Réseaux']);

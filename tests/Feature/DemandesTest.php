@@ -255,6 +255,27 @@ class DemandesTest extends TestCase
         $this->assertNull($demande->destination_service_id); // une seule destination (RG-14)
     }
 
+    public function test_choix_du_destinataire_avec_recherche(): void
+    {
+        // Liste avec recherche : le receveur est proposé (nom, service, matricule pour la recherche), pas le demandeur.
+        $page = $this->actingAs($this->agent)->get('/demandes/nouvelle')->assertOk()
+            ->assertSee('liste-recherche', false)
+            ->assertSee('Rechercher un nom, un service, un matricule');
+        $options = $page->viewData('receveurs');
+        $this->assertTrue($options->contains($this->receveur));
+        $this->assertFalse($options->contains($this->agent));
+        $page->assertSee(e($this->receveur->identifiant), false);
+
+        // En cas d'erreur, le destinataire choisi est conservé.
+        $this->actingAs($this->agent)->from('/demandes/nouvelle')->post('/demandes', $this->donnees([
+            'action' => 'soumettre', 'objet' => '',
+            'destination_type' => 'UTILISATEUR', 'destination_utilisateur_id' => $this->receveur->id,
+        ]))->assertSessionHasErrors('objet');
+        $this->actingAs($this->agent)->withSession(['_old_input' => ['destination_utilisateur_id' => (string) $this->receveur->id]])
+            ->get('/demandes/nouvelle')->assertOk()
+            ->assertSee("valeur: '{$this->receveur->id}'", false);
+    }
+
     // ------------------------------------------------------------------
     // Après soumission et droits d'accès (RG-34)
     // ------------------------------------------------------------------

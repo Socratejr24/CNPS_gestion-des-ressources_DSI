@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\ActionDemande;
 use App\Models\Demande;
 use App\Models\User;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -52,12 +53,20 @@ class EvenementDemande extends Notification
 
     public function toMail(User $destinataire): MailMessage
     {
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject("[{$this->demande->reference}] {$this->titre}")
             ->greeting("Bonjour {$destinataire->prenom},")
             ->line($this->message)
-            ->line("Demande : {$this->demande->reference} — {$this->demande->objet}")
-            ->action('Ouvrir la demande', route('demandes.show', $this->demande))
-            ->salutation('Gestion des ressources DSI — CNPS');
+            ->line("Demande : {$this->demande->reference} — {$this->demande->objet}");
+
+        // Question au demandeur : rappeler qu'il peut aussi modifier sa demande avant de la renvoyer.
+        if ($this->action === ActionDemande::DEMANDE_INFORMATIONS->value) {
+            $mail->line('Vous pouvez répondre simplement, ou modifier votre demande (ressources, quantités, description…) puis la renvoyer.')
+                ->action('Répondre ou modifier la demande', route('demandes.show', $this->demande));
+        } else {
+            $mail->action('Ouvrir la demande', route('demandes.show', $this->demande));
+        }
+
+        return $mail->salutation('Gestion des ressources DSI — CNPS');
     }
 }
