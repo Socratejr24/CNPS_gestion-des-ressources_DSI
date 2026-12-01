@@ -38,7 +38,7 @@
                     :class="{ 'app-topbar__user--active': open }"
                     @click="open = !open">
                 <span class="app-topbar__user-avatar">
-                    {{ $user->initiales }}
+                    <x-avatar :photo="$user->photo" :initiales="$user->initiales" />
                 </span>
                 <span class="app-topbar__user-text">
                     <span class="app-topbar__user-name">{{ $user->prenom }} {{ $user->nom }}</span>

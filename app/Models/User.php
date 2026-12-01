@@ -191,4 +191,23 @@ class User extends Authenticatable
     {
         return trim($this->prenom.' '.$this->nom);
     }
+
+    /** Deux initiales (prénom, nom), affichées quand il n'y a pas de photo. */
+    public function initiales(): string
+    {
+        return mb_strtoupper(mb_substr((string) $this->prenom, 0, 1).mb_substr((string) $this->nom, 0, 1));
+    }
+
+    /**
+     * Adresse de la photo de profil, ou null. Le paramètre « v » change à chaque nouvelle
+     * photo : le navigateur peut la garder en cache sans afficher une ancienne version.
+     */
+    public function photoUrl(): ?string
+    {
+        if (blank($this->photo)) {
+            return null;
+        }
+
+        return route('utilisateurs.photo', ['utilisateur' => $this->id, 'v' => substr(md5($this->photo), 0, 8)]);
+    }
 }

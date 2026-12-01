@@ -11,6 +11,9 @@ use App\Models\User;
 use App\Services\Interfaces\IUtilisateurService;
 use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class UtilisateurService implements IUtilisateurService
 {
@@ -107,5 +110,60 @@ class UtilisateurService implements IUtilisateurService
         $utilisateur->roles()->sync($rolesActifs);
 
         return $utilisateur->refresh()->load(self::RELATIONS);
+    }
+
+    // ------------------------------------------------------------------
+    // Photo de profil
+    // ------------------------------------------------------------------
+
+    /** Côté du carré enregistré (pixels) : assez net pour l'avatar du profil, léger. */
+    private const PHOTO_COTE = 320;
+
+    private const PHOTO_DOSSIER = 'photos-profil';
+
+    public function changerPhoto(User $utilisateur, UploadedFile $fichier): User
+    {
+        $source = @imagecreatefromstring((string) file_get_contents($fichier->getRealPath()));
+        if ($source === false) {
+            throw new RegleMetierException('Le fichier n\'est pas une image lisible. Choisissez une photo JPEG, PNG ou WebP.');
+        }
+
+        // Recadrage carré centré, puis réduction : le visage reste au centre de l'avatar rond.
+        $largeur = imagesx($source);
+        $hauteur = imagesy($source);
+        $cote = min($largeur, $hauteur);
+        $photo = imagecreatetruecolor(self::PHOTO_COTE, self::PHOTO_COTE);
+        imagefill($photo, 0, 0, imagecolorallocate($photo, 255, 255, 255)); // fond blanc pour la transparence PNG
+        imagecopyresampled($photo, $source, 0, 0, intdiv($largeur - $cote, 2), intdiv($hauteur - $cote, 2),
+            self::PHOTO_COTE, self::PHOTO_COTE, $cote, $cote);
+
+        // Réencodage JPEG : supprime les métadonnées (position GPS…) et tout contenu caché du fichier envoyé.
+        ob_start();
+        imagejpeg($photo, null, 86);
+        $contenu = (string) ob_get_clean();
+        imagedestroy($source);
+        imagedestroy($photo);
+
+        $chemin = self::PHOTO_DOSSIER.'/'.Str::uuid().'.jpg';
+        Storage::disk('local')->put($chemin, $contenu);
+
+        $ancienne = $utilisateur->photo;
+        $utilisateur->forceFill(['photo' => $chemin])->save();
+
+        if ($ancienne && $ancienne !== $chemin) {
+            Storage::disk('local')->delete($ancienne);
+        }
+
+        return $utilisateur;
+    }
+
+    public function retirerPhoto(User $utilisateur): User
+    {
+        if ($utilisateur->photo) {
+            Storage::disk('local')->delete($utilisateur->photo);
+            $utilisateur->forceFill(['photo' => null])->save();
+        }
+
+        return $utilisateur;
     }
 }

@@ -103,8 +103,8 @@ final class CircuitValidation
     public function explication(): string
     {
         return match (true) {
-            ! $this->n1Requis && ! $this->n2Requis => 'Demandeur responsable de son département : aucune validation hiérarchique requise (RG-20).',
-            ! $this->n1Requis => 'Demandeur chef de son service : validation N+1 non requise (RG-19).',
+            ! $this->n1Requis && ! $this->n2Requis => 'Demandeur responsable de son département : aucune validation hiérarchique requise.',
+            ! $this->n1Requis => 'Demandeur chef de son service : validation N+1 non requise.',
             ! $this->n2Requis => 'Le chef de service est aussi responsable du département : une seule validation.',
             default => 'Circuit complet : validation N+1 puis N+2.',
         };

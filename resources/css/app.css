@@ -86,3 +86,27 @@ button:not(:disabled), [role="button"]:not(:disabled) {
 
 /* Utilitaire : cellule ou texte qui ne passe jamais à la ligne (dates, statuts). */
 .nowrap { white-space: nowrap; }
+
+/* Texte réservé aux lecteurs d'écran (et champs de fichier cachés derrière un bouton). */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Photo de profil dans un avatar rond (composant <x-avatar>) : le conteneur garde sa forme. */
+.app-topbar__user-avatar,
+.app-sidebar__avatar,
+.profile-hero__avatar,
+.adm-avatar { overflow: hidden; }
+
+.avatar-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}

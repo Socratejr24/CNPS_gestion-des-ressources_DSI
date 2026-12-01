@@ -120,7 +120,7 @@
     {{-- ===== Bloc utilisateur ===== --}}
     <div class="app-sidebar__footer">
         <div class="app-sidebar__user">
-            <div class="app-sidebar__avatar">{{ $user->initiales }}</div>
+            <div class="app-sidebar__avatar"><x-avatar :photo="$user->photo" :initiales="$user->initiales" /></div>
             <div class="app-sidebar__user-info">
                 <span class="app-sidebar__user-name">{{ $user->prenom }} {{ $user->nom }}</span>
                 <span class="app-sidebar__user-role">{{ implode(' · ', $user->roles) }}</span>

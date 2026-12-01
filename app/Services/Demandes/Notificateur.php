@@ -4,6 +4,7 @@ namespace App\Services\Demandes;
 
 use App\Enums\ActionDemande;
 use App\Enums\DemandeStatut;
+use App\Enums\TypeDestination;
 use App\Models\Demande;
 use App\Models\DemandeEvenement;
 use App\Models\User;
@@ -37,14 +38,23 @@ final class Notificateur
 
             ActionDemande::VALIDATION => $evenement->ancien_statut === $evenement->nouveau_statut
                 ? [] // validation N+2 couverte automatiquement : pas de doublon
-                : array_filter([
+                : array_values(array_filter([
                     [[$demande->demandeur], "Demande {$ref} validée (".self::niveau($evenement).')', self::suite($evenement->nouveau_statut), 'check-circle', 'green'],
                     $evenement->nouveau_statut === DemandeStatut::EN_ATTENTE_N2
                         ? [[Valideurs::attendu($demande)], "Demande {$ref} à valider (N+2)", "{$demande->demandeur->nomComplet()} : « {$demande->objet} ». La validation N+1 est faite.", 'clock', 'orange']
                         : null,
-                ]),
+                    // Le N+1 apprend la décision du N+2 sur une demande qu'il a validée.
+                    $evenement->niveau === 'N2'
+                        ? [[self::chefDeService($demande)], "Demande {$ref} validée par le N+2", "« {$demande->objet} » ({$demande->demandeur->nomComplet()}), que vous aviez validée, a été transmise pour traitement.", 'check-circle', 'green']
+                        : null,
+                ])),
 
-            ActionDemande::REJET => [[[$demande->demandeur], "Demande {$ref} rejetée", 'Motif : '.$evenement->commentaire, 'x-circle', 'red']],
+            ActionDemande::REJET => array_values(array_filter([
+                [[$demande->demandeur], "Demande {$ref} rejetée", 'Motif : '.$evenement->commentaire, 'x-circle', 'red'],
+                $evenement->niveau === 'N2'
+                    ? [[self::chefDeService($demande)], "Demande {$ref} rejetée par le N+2", "« {$demande->objet} » ({$demande->demandeur->nomComplet()}), que vous aviez validée. Motif : {$evenement->commentaire}", 'x-circle', 'red']
+                    : null,
+            ])),
 
             ActionDemande::TRANSMISSION => [[
                 self::receveurs($demande),
@@ -139,14 +149,24 @@ final class Notificateur
         }
 
         $id = match ($demande->destination_type) {
-            \App\Enums\TypeDestination::DEPARTEMENT => $demande->destination_departement_id,
-            \App\Enums\TypeDestination::SERVICE => $demande->destination_service_id,
-            \App\Enums\TypeDestination::UTILISATEUR => $demande->destination_utilisateur_id,
+            TypeDestination::DEPARTEMENT => $demande->destination_departement_id,
+            TypeDestination::SERVICE => $demande->destination_service_id,
+            TypeDestination::UTILISATEUR => $demande->destination_utilisateur_id,
         };
 
         return PerimetreReceveurs::pour($demande->destination_type, $id)
             ->where('id', '!=', $demande->demandeur_id)
             ->get();
+    }
+
+    /** N+1 qui a validé la demande à la première étape (chef du service figé à la soumission). */
+    private static function chefDeService(Demande $demande): ?User
+    {
+        return $demande->evenements()
+            ->where('action', ActionDemande::VALIDATION)
+            ->where('niveau', 'N1')
+            ->latest('id')
+            ->first()?->utilisateur;
     }
 
     private static function auteurDerniereQuestion(Demande $demande): ?User

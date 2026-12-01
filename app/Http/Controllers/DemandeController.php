@@ -7,6 +7,7 @@ use App\Enums\DemandeStatut;
 use App\Enums\NatureAnomalie;
 use App\Enums\TypeDestination;
 use App\Exceptions\RegleMetierException;
+use App\Http\Requests\CompleterDemandeRequest;
 use App\Http\Requests\DemandeRequest;
 use App\Models\Demande;
 use App\Models\Departement;
@@ -105,6 +106,31 @@ class DemandeController extends Controller
         Gate::authorize('update', $demande);
 
         return view('demandes.form', $this->donneesFormulaire($request, $demande->load('lignes')));
+    }
+
+    /** Formulaire de la demande en mode « compléter » : réponse à une demande d'informations. */
+    public function completer(Request $request, Demande $demande): View
+    {
+        Gate::authorize('repondre', $demande);
+        $demande->load(['lignes', 'evenements.utilisateur', 'destinationDepartement', 'destinationService', 'destinationUtilisateur']);
+
+        return view('demandes.form', $this->donneesFormulaire($request, $demande) + [
+            'complement' => [
+                'question' => $demande->derniereQuestion(),
+                'destinationModifiable' => $this->demandes->destinationModifiableAuComplement($demande),
+            ],
+        ]);
+    }
+
+    /** Enregistre les modifications et renvoie la demande à l'étape qui a posé la question. */
+    public function enregistrerComplement(CompleterDemandeRequest $request, Demande $demande): RedirectResponse
+    {
+        Gate::authorize('repondre', $demande);
+
+        $demande = $this->demandes->completer($demande, $request->user(), $request->donnees(), $request->validated('reponse'));
+
+        return redirect()->route('demandes.show', $demande)
+            ->with('success', "Demande modifiée et renvoyée : elle est de nouveau « {$demande->statut->label()} ».");
     }
 
     public function update(DemandeRequest $request, Demande $demande): RedirectResponse

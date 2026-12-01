@@ -18,8 +18,8 @@ class DemandeEvenement extends Model
 
     protected static function booted(): void
     {
-        static::updating(fn () => throw new \LogicException("L'historique d'une demande ne peut pas être modifié (RG-33)."));
-        static::deleting(fn () => throw new \LogicException("L'historique d'une demande ne peut pas être supprimé (RG-33)."));
+        static::updating(fn () => throw new \LogicException("L'historique d'une demande ne peut pas être modifié."));
+        static::deleting(fn () => throw new \LogicException("L'historique d'une demande ne peut pas être supprimé."));
     }
 
     protected $table = 'demande_evenements';

@@ -182,6 +182,54 @@ class DemandeService implements IDemandeService
         });
     }
 
+    /**
+     * La destination reste modifiable tant que la demande n'a pas atteint le receveur
+     * (question posée par le N+1 ou le N+2). Posée par le receveur, la demande est déjà
+     * entre ses mains : en changer la destination la lui retirerait.
+     */
+    public function destinationModifiableAuComplement(Demande $demande): bool
+    {
+        return in_array($demande->statut_retour_complement, [DemandeStatut::EN_ATTENTE_N1, DemandeStatut::EN_ATTENTE_N2], true);
+    }
+
+    public function completer(Demande $demande, User $demandeur, array $data, string $reponse): Demande
+    {
+        if ($demande->statut !== DemandeStatut::INFO_COMPLEMENTAIRE_DEMANDEE || $demande->demandeur_id !== $demandeur->id) {
+            throw new RegleMetierException('Cette demande ne peut pas être modifiée : aucune information complémentaire ne vous est demandée.');
+        }
+        if (blank($reponse)) {
+            throw new RegleMetierException('Saisissez votre réponse.');
+        }
+
+        if ($this->destinationModifiableAuComplement($demande)) {
+            $this->verifierDestination($data, $demandeur);
+        } else {
+            // Destination figée : on reprend celle de la demande, quoi qu'envoie le formulaire.
+            $data = array_merge($data, [
+                'destination_type' => $demande->destination_type?->value,
+                'destination_departement_id' => $demande->destination_departement_id,
+                'destination_service_id' => $demande->destination_service_id,
+                'destination_utilisateur_id' => $demande->destination_utilisateur_id,
+            ]);
+        }
+
+        return DB::transaction(function () use ($demande, $demandeur, $data, $reponse) {
+            $demande->fill($this->champs($data))->save();
+            $this->remplacerLignes($demande, $data['lignes'] ?? []);
+
+            // Mêmes exigences qu'à la soumission (description, destination, ressources actives).
+            $demande->unsetRelation('lignes')->load(['lignes.ressource', 'application']);
+            $this->verifierCompletude($demande);
+
+            Journal::ajouter($demande, $demandeur, ActionDemande::MODIFICATION,
+                DemandeStatut::INFO_COMPLEMENTAIRE_DEMANDEE, DemandeStatut::INFO_COMPLEMENTAIRE_DEMANDEE,
+                'Demande modifiée en réponse à la demande d\'informations.');
+            Complements::repondre($demande, $demandeur, "Demande modifiée.\n".trim($reponse));
+
+            return $demande->refresh();
+        });
+    }
+
     public function repondreAuComplement(Demande $demande, User $demandeur, string $reponse): Demande
     {
         return DB::transaction(function () use ($demande, $demandeur, $reponse) {
@@ -275,7 +323,7 @@ class DemandeService implements IDemandeService
     {
         if (! $demande->estBrouillon()) {
             throw new RegleMetierException(
-                'Cette demande a déjà été soumise : elle ne peut plus être modifiée, supprimée ou soumise à nouveau (SFD §6.4).'
+                'Cette demande a déjà été soumise : elle ne peut plus être modifiée, supprimée ou soumise à nouveau.'
             );
         }
     }

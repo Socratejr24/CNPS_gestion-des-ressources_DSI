@@ -11,7 +11,7 @@
         <div class="adm-card__body">
             @if($peutPrendre)
                 <p class="adm-card__text">
-                    Cette demande est adressée à votre périmètre. En la prenant en charge, vous en devenez le receveur attitré (RG-23).
+                    Cette demande est adressée à votre périmètre. En la prenant en charge, vous en devenez le receveur attitré.
                 </p>
                 <form method="POST" action="{{ route('traitement.prendre', $demande) }}">
                     @csrf
@@ -36,7 +36,7 @@
     <x-modal id="modal-disposition" title="Déclarer la mise à disposition" size="lg">
         <form method="POST" action="{{ route('traitement.disposition', $demande) }}" id="form-disposition">
             @csrf
-            <p class="adm-card__text">Indiquez les quantités effectivement fournies (RG-27). Le demandeur devra ensuite confirmer la réception.</p>
+            <p class="adm-card__text">Indiquez les quantités effectivement fournies. Le demandeur devra ensuite confirmer la réception.</p>
             @include('demandes.partials.saisie-quantites', ['valeurParDefaut' => 'demandee'])
             <div class="adm-form__grid">
                 <x-form.input name="date" type="date" label="Date de mise à disposition" :value="now()->format('Y-m-d')" required
@@ -90,7 +90,7 @@
                     Anomalie signalée : {{ $anomalieEnCours->nature->label() }} — {{ $anomalieEnCours->description }}
                 </p>
             @endif
-            <p class="adm-card__text">Mettez à jour les quantités désormais fournies. La demande reviendra en attente de confirmation du demandeur (RG-31).</p>
+            <p class="adm-card__text">Mettez à jour les quantités désormais fournies. La demande reviendra en attente de confirmation du demandeur.</p>
             @include('demandes.partials.saisie-quantites', ['valeurParDefaut' => 'fournie'])
             <x-form.textarea name="explication" label="Régularisation effectuée" rows="3" required
                              placeholder="Ex. écran manquant livré ce jour, quantité corrigée…" />

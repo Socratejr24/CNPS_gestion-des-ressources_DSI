@@ -23,7 +23,7 @@
 
     {{-- ===== EN-TÊTE ===== --}}
     <div class="adm-profile">
-        <span class="adm-avatar adm-avatar--lg">{{ mb_strtoupper(mb_substr($utilisateur->prenom, 0, 1).mb_substr($utilisateur->nom, 0, 1)) }}</span>
+        <span class="adm-avatar adm-avatar--lg"><x-avatar :photo="$utilisateur->photoUrl()" :initiales="$utilisateur->initiales()" /></span>
         <div class="adm-profile__info">
             <h1 class="adm-title">
                 {{ $utilisateur->nomComplet() }}
@@ -150,7 +150,7 @@
                     @else
                         <p class="adm-note adm-note--warning">
                             <x-icon name="alert-triangle" size="sm" />
-                            Aucune affectation : l'utilisateur ne peut pas encore accéder aux fonctionnalités métier (RG-11).
+                            Aucune affectation : l'utilisateur ne peut pas encore accéder aux fonctionnalités métier.
                         </p>
                     @endif
 

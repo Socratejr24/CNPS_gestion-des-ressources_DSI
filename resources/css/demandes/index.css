@@ -273,14 +273,7 @@
 }
 .demandes-table__col-date { color: #6b7190; font-variant-numeric: tabular-nums; }
 
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-}
+/* .sr-only : défini globalement dans app.css */
 
 .demandes-table__col-actions {
     width: 1%;
@@ -951,3 +944,35 @@ a.adm-tab { text-decoration: none; }
     .demandes-table__col-date { display: none; }
     .demandes-table__col-actions { margin-left: auto; width: auto; }
 }
+
+/* Demande d'informations : choix entre modifier la demande ou répondre simplement. */
+.dem-question__choix {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+    padding: 0.9rem 1rem;
+    border: 1px dashed #f3c27e;
+    border-radius: 10px;
+    background: #fffaf3;
+}
+.dem-question__aide { margin: 0; flex: 1 1 280px; font-size: 0.85rem; line-height: 1.5; color: #6b7190; }
+.dem-question__aide strong { color: #1b2140; }
+
+/* Mode « compléter » : destination figée (question posée par le receveur). */
+.dem-destination-figee {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    background: #f6f7fb;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #6b7190;
+}
+.dem-destination-figee strong { display: block; color: #1b2140; font-size: 0.92rem; }
+.dem-destination-figee .icon { margin-top: 0.15rem; color: #8a8fab; }

@@ -28,7 +28,7 @@ if (! function_exists('current_user')) {
 
         if (! $user) {
             return (object) [
-                'nom' => '', 'prenom' => 'Invité', 'initiales' => '?', 'matricule' => '—',
+                'nom' => '', 'prenom' => 'Invité', 'initiales' => '?', 'photo' => null, 'matricule' => '—',
                 'email' => '—', 'fonction' => '—', 'structure' => '—', 'departement' => '—',
                 'service' => '—', 'roles' => [],
             ];
@@ -41,7 +41,8 @@ if (! function_exists('current_user')) {
             'id' => $user->id,
             'nom' => $user->nom,
             'prenom' => $user->prenom,
-            'initiales' => mb_strtoupper(mb_substr($user->prenom, 0, 1).mb_substr($user->nom, 0, 1)),
+            'initiales' => $user->initiales(),
+            'photo' => $user->photoUrl(),
             'matricule' => $user->matricule ?? '—',
             'email' => $user->email,
             'fonction' => $user->fonction ?? '—',

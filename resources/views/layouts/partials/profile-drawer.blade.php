@@ -22,9 +22,30 @@
                 {{-- Hero --}}
                 <div class="profile-hero">
                     <div class="profile-hero__avatar">
-                        {{-- Si photo : <img src="..."> --}}
-                        {{ $user->initiales }}
+                        <x-avatar :photo="$user->photo" :initiales="$user->initiales" />
                     </div>
+
+                    {{-- Photo de profil : envoi dès le choix du fichier, retrait en un clic --}}
+                    <div class="profile-photo">
+                        <form method="POST" action="{{ route('profil.photo.changer') }}" enctype="multipart/form-data">
+                            @csrf
+                            <label class="profile-photo__bouton">
+                                <x-icon name="upload" size="xs" />
+                                {{ $user->photo ? 'Changer la photo' : 'Ajouter une photo' }}
+                                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only"
+                                       @change="if ($event.target.files.length) $event.target.form.submit()">
+                            </label>
+                        </form>
+                        @if($user->photo)
+                            <form method="POST" action="{{ route('profil.photo.retirer') }}"
+                                  onsubmit="return confirm('Retirer votre photo de profil ?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="profile-photo__retirer">Retirer</button>
+                            </form>
+                        @endif
+                    </div>
+                    <p class="profile-photo__aide">JPEG, PNG ou WebP, 2 Mo maximum. La photo est recadrée en carré.</p>
                     <h3 class="profile-hero__name">{{ $user->prenom }} {{ $user->nom }}</h3>
                     <div class="profile-hero__roles">
                         @foreach($user->roles as $role)

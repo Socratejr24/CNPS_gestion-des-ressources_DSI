@@ -907,3 +907,40 @@
 .inactivite-modal__btn:hover { background: #1d2865; }
 .inactivite-modal__btn--ghost { background: #eef0f6; color: #1b2140; }
 .inactivite-modal__btn--ghost:hover { background: #e2e5f0; }
+
+/* Tiroir « Mon profil » : changer ou retirer la photo */
+.profile-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+}
+.profile-photo form { margin: 0; }
+.profile-photo__bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #e2e5f0;
+    border-radius: 9px;
+    background: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #27357e;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+.profile-photo__bouton:hover { border-color: #27357e; background: #f5f6fa; }
+.profile-photo__bouton:focus-within { outline: 3px solid rgba(39, 53, 126, 0.3); outline-offset: 2px; }
+.profile-photo__retirer {
+    padding: 0.4rem 0.7rem;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #8a8fab;
+}
+.profile-photo__retirer:hover { color: #c8102e; background: #fdf2f4; }
+.profile-photo__aide { margin: 0.45rem 0 0; font-size: 0.72rem; color: #9ca1bd; text-align: center; }

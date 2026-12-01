@@ -107,7 +107,7 @@
                 <tr>
                     <td>
                         <div class="adm-user">
-                            <span class="adm-avatar">{{ mb_strtoupper(mb_substr($u->prenom, 0, 1).mb_substr($u->nom, 0, 1)) }}</span>
+                            <span class="adm-avatar"><x-avatar :photo="$u->photoUrl()" :initiales="$u->initiales()" /></span>
                             <div>
                                 <a href="{{ route('admin.utilisateurs.show', $u) }}" class="adm-user__name">{{ $u->nomComplet() }}</a>
                                 <span class="adm-user__meta">{{ $u->email }}@if($u->matricule) · {{ $u->matricule }}@endif</span>

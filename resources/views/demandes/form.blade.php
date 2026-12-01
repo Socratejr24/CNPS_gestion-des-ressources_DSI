@@ -4,6 +4,10 @@
     use App\Enums\TypeDestination;
 
     $creation = $demande === null;
+    // Mode « compléter » : réponse à une demande d'informations (voir DemandeController::completer).
+    $complement = $complement ?? null;
+    $modeComplement = $complement !== null;
+    $destinationFigee = $modeComplement && ! $complement['destinationModifiable'];
     $lignesInitiales = old('lignes', $creation
         ? []
         : $demande->lignes->map(fn ($l) => ['ressource_id' => $l->ressource_id, 'quantite' => $l->quantite_demandee])->all());
@@ -14,7 +18,7 @@
     $icones = [TypeDestination::DEPARTEMENT->value => 'layers', TypeDestination::SERVICE->value => 'server', TypeDestination::UTILISATEUR->value => 'user'];
 @endphp
 
-@section('title', $creation ? 'Nouvelle demande' : 'Modifier '.$demande->reference)
+@section('title', $creation ? 'Nouvelle demande' : ($modeComplement ? 'Compléter ' : 'Modifier ').$demande->reference)
 @section('page-title', $creation ? 'Nouvelle demande' : 'Mes demandes')
 
 @push('styles')
@@ -31,12 +35,17 @@
     <div class="adm-header">
         <div>
             <h1 class="adm-title">
-                {{ $creation ? 'Nouvelle demande de ressources' : 'Modifier le brouillon' }}
+                {{ $creation ? 'Nouvelle demande de ressources' : ($modeComplement ? 'Compléter la demande' : 'Modifier le brouillon') }}
                 @unless($creation)<span class="org-code">{{ $demande->reference }}</span>@endunless
             </h1>
             <p class="adm-subtitle">
-                Enregistrez votre demande en brouillon pour la compléter plus tard, ou soumettez-la pour lancer la validation hiérarchique.
-                Une fois soumise, elle n'est plus modifiable.
+                @if($modeComplement)
+                    Des informations vous sont demandées : modifiez votre demande si besoin, répondez à la question, puis renvoyez-la.
+                    Elle reprendra son circuit à l'étape où elle était.
+                @else
+                    Enregistrez votre demande en brouillon pour la compléter plus tard, ou soumettez-la pour lancer la validation hiérarchique.
+                    Une fois soumise, elle n'est plus modifiable.
+                @endif
             </p>
         </div>
     </div>
@@ -48,7 +57,24 @@
         <x-alert type="error" closable>Le formulaire contient des erreurs : vérifiez les champs signalés.</x-alert>
     @endif
 
-    <form method="POST" action="{{ $creation ? route('demandes.store') : route('demandes.update', $demande) }}"
+    @if($modeComplement && $complement['question'])
+        @php($question = $complement['question'])
+        <section class="adm-card dem-question">
+            <header class="adm-card__header">
+                <h2 class="adm-card__title"><x-icon name="message" size="sm" /> Informations complémentaires demandées</h2>
+            </header>
+            <div class="adm-card__body">
+                <p class="dem-question__meta">
+                    {{ $question->utilisateur?->nomComplet() ?? '—' }}
+                    @if($question->niveau) ({{ $question->niveau === 'N1' ? 'N+1' : 'N+2' }})@endif
+                    · le {{ $question->created_at->format('d/m/Y à H:i') }}
+                </p>
+                <blockquote class="dem-question__texte">{{ $question->commentaire }}</blockquote>
+            </div>
+        </section>
+    @endif
+
+    <form method="POST" action="{{ $creation ? route('demandes.store') : ($modeComplement ? route('demandes.completer.enregistrer', $demande) : route('demandes.update', $demande)) }}"
           x-data="{
               type: @js($typeInitial),
               lignes: @js(array_values($lignesInitiales)),
@@ -70,7 +96,7 @@
                         <x-form.select name="application_id" label="Application concernée" placeholder="— Aucune —"
                                        :options="$applications->mapWithKeys(fn ($a) => [$a->id => $a->nom.' ('.$a->reference.')'])->all()"
                                        :selected="$demande?->application_id" :error="$errors->first('application_id')"
-                                       hint="Facultatif : à renseigner si la demande porte sur une application (RG-12)." />
+                                       hint="Facultatif : à renseigner si la demande porte sur une application." />
                         <button type="button" class="adm-link dem-lien-ajout" @click="$dispatch('open-modal-application')">
                             <x-icon name="plus" size="xs" /> Application absente de la liste ? L'ajouter au catalogue
                         </button>
@@ -116,8 +142,15 @@
                 <section class="adm-card">
                     <header class="adm-card__header"><h2 class="adm-card__title"><span class="dem-step">3</span> Destination</h2></header>
                     <div class="adm-card__body">
+                        @if($destinationFigee)
+                            <p class="dem-destination-figee">
+                                <x-icon name="lock" size="sm" />
+                                <span><strong>{{ $demande->libelleDestination() }}</strong>
+                                La demande est déjà entre les mains du receveur : sa destination ne peut plus être modifiée.</span>
+                            </p>
+                        @else
                         <p class="adm-card__text">
-                            À qui la demande est-elle adressée ? Une seule destination (RG-13). Elle n'a rien à voir avec les
+                            À qui la demande est-elle adressée ? Une seule destination. Elle n'a rien à voir avec les
                             personnes qui valideront la demande : la validation suit toujours votre propre hiérarchie.
                         </p>
                         <div class="dem-types">
@@ -174,6 +207,7 @@
                             <p class="form-hint">Seuls les utilisateurs ayant le rôle Receveur sont proposés.</p>
                             @error('destination_utilisateur_id')<p class="form-error">{{ $message }}</p>@enderror
                         </div>
+                        @endif
                     </div>
                 </section>
 
@@ -192,21 +226,35 @@
 
             {{-- ===== COLONNE LATÉRALE ===== --}}
             <aside class="adm-grid__side">
-                <section class="adm-card">
-                    <header class="adm-card__header"><h2 class="adm-card__title"><x-icon name="check-circle" size="sm" /> Circuit de validation</h2></header>
-                    <div class="adm-card__body">
-                        @include('demandes.partials.apercu-circuit', ['circuit' => $circuit])
-                    </div>
-                </section>
+                @if($modeComplement)
+                    {{-- Réponse à la question, puis renvoi de la demande --}}
+                    <section class="adm-card dem-actions-card">
+                        <header class="adm-card__header"><h2 class="adm-card__title"><x-icon name="message" size="sm" /> Votre réponse</h2></header>
+                        <div class="adm-card__body">
+                            <x-form.textarea name="reponse" label="Réponse à la question" :error="$errors->first('reponse')" rows="5" required
+                                             placeholder="Précisez ce que vous avez modifié et répondez à la question posée." />
+                            <x-button type="submit" icon="arrow-right" block
+                                      onclick="return confirm('Renvoyer la demande ? Elle reprendra son circuit.')">Renvoyer la demande</x-button>
+                            <x-button :href="route('demandes.show', $demande)" variant="ghost" block>Annuler</x-button>
+                        </div>
+                    </section>
+                @else
+                    <section class="adm-card">
+                        <header class="adm-card__header"><h2 class="adm-card__title"><x-icon name="check-circle" size="sm" /> Circuit de validation</h2></header>
+                        <div class="adm-card__body">
+                            @include('demandes.partials.apercu-circuit', ['circuit' => $circuit])
+                        </div>
+                    </section>
 
-                <section class="adm-card dem-actions-card">
-                    <div class="adm-card__body">
-                        <x-button type="submit" name="action" value="soumettre" icon="arrow-right" block
-                                  onclick="return confirm('Soumettre la demande ? Elle ne sera plus modifiable.')">Soumettre la demande</x-button>
-                        <x-button type="submit" name="action" value="brouillon" variant="outline" icon="file" block>Enregistrer le brouillon</x-button>
-                        <x-button :href="$creation ? route('demandes.index') : route('demandes.show', $demande)" variant="ghost" block>Annuler</x-button>
-                    </div>
-                </section>
+                    <section class="adm-card dem-actions-card">
+                        <div class="adm-card__body">
+                            <x-button type="submit" name="action" value="soumettre" icon="arrow-right" block
+                                      onclick="return confirm('Soumettre la demande ? Elle ne sera plus modifiable.')">Soumettre la demande</x-button>
+                            <x-button type="submit" name="action" value="brouillon" variant="outline" icon="file" block>Enregistrer le brouillon</x-button>
+                            <x-button :href="$creation ? route('demandes.index') : route('demandes.show', $demande)" variant="ghost" block>Annuler</x-button>
+                        </div>
+                    </section>
+                @endif
             </aside>
         </div>
     </form>

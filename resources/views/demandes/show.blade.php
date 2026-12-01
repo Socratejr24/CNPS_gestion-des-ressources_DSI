@@ -112,6 +112,13 @@
                 <blockquote class="dem-question__texte">{{ $question->commentaire }}</blockquote>
 
                 @if($peutRepondre)
+                    <div class="dem-question__choix">
+                        <p class="dem-question__aide">
+                            <strong>Faut-il changer la demande</strong> (ressources, quantités, description…) ? Modifiez-la puis renvoyez-la.
+                            Sinon, répondez simplement ci-dessous.
+                        </p>
+                        <x-button :href="route('demandes.completer', $demande)" variant="outline" icon="edit">Modifier la demande</x-button>
+                    </div>
                     <form method="POST" action="{{ route('demandes.repondre', $demande) }}" class="adm-inline-form">
                         @csrf
                         <x-form.textarea name="reponse" label="Votre réponse" rows="4" required :error="$errors->first('reponse')"

@@ -22,7 +22,7 @@
                 {{ $creation ? 'Nouvelle application' : 'Modifier l\'application' }}
                 @if(! $creation && ! $application->is_active)<x-badge state="rejetee" size="sm">Désactivée</x-badge>@endif
             </h1>
-            <p class="adm-subtitle">Une demande de ressources peut être rattachée à une application du catalogue (RG-12). L'application sera aussitôt disponible pour tous les utilisateurs.</p>
+            <p class="adm-subtitle">Une demande de ressources peut être rattachée à une application du catalogue. L'application sera aussitôt disponible pour tous les utilisateurs.</p>
         </div>
     </div>
 

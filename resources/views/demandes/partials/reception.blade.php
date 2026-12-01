@@ -25,7 +25,7 @@
             @csrf
             <p class="adm-card__text">
                 En confirmant, vous attestez avoir bien reçu les ressources annoncées.
-                La demande sera <strong>clôturée</strong> (RG-28) et ne pourra plus évoluer.
+                La demande sera <strong>clôturée</strong> et ne pourra plus évoluer.
             </p>
             <x-form.textarea name="commentaire" label="Commentaire (facultatif)" rows="3" />
         </form>
@@ -39,7 +39,7 @@
         <form method="POST" action="{{ route('demandes.anomalie', $demande) }}" id="form-anomalie">
             @csrf
             <p class="adm-card__text">
-                Le receveur sera chargé de régulariser la situation ; la demande reviendra ensuite vers vous pour confirmation (RG-30).
+                Le receveur sera chargé de régulariser la situation ; la demande reviendra ensuite vers vous pour confirmation.
             </p>
             <x-form.select name="nature" label="Nature de l'anomalie" required placeholder="— Choisir —"
                            :options="collect($natures)->mapWithKeys(fn ($n) => [$n->value => $n->label()])->all()" />

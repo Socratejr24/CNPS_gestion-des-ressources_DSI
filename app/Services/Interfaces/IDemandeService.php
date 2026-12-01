@@ -46,6 +46,15 @@ interface IDemandeService
     /** Réponse du demandeur à une demande d'informations : retour à l'étape concernée (RG-25, RG-26). */
     public function repondreAuComplement(Demande $demande, User $demandeur, string $reponse): Demande;
 
+    /**
+     * Le demandeur modifie sa demande puis la renvoie, en réponse à une demande d'informations :
+     * mêmes contrôles qu'à la soumission, modification tracée, retour à l'étape concernée.
+     */
+    public function completer(Demande $demande, User $demandeur, array $data, string $reponse): Demande;
+
+    /** Destination modifiable au complément : seulement si la question vient du N+1 ou du N+2. */
+    public function destinationModifiableAuComplement(Demande $demande): bool;
+
     /** Confirme la bonne réception : clôture de la demande (RG-28, SFD §9.1, §9.4). */
     public function confirmerReception(Demande $demande, User $demandeur, ?string $commentaire = null): Demande;
 

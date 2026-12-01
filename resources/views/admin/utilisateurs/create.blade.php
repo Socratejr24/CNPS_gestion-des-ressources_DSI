@@ -18,7 +18,7 @@
         <div>
             <h1 class="adm-title">Nouveau compte prestataire</h1>
             <p class="adm-subtitle">
-                Compte local, avec identifiant et mot de passe, pour un intervenant externe (RG-08).
+                Compte local, avec identifiant et mot de passe, pour un intervenant externe.
                 Les agents CNPS n'ont pas besoin de compte ici : il est créé à leur première connexion LDAP.
             </p>
         </div>

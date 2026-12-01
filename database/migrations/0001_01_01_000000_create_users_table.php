@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('prenom');
             $table->string('email')->unique();
             $table->string('fonction')->nullable();
+            // Photo de profil : chemin sur le disque privé (storage/app/private), servie par une route authentifiée.
+            $table->string('photo')->nullable();
             // SFD §3.1 : AGENT (LDAP) ou PRESTATAIRE (compte local).
             $table->string('categorie', 20)->default('AGENT');
             $table->string('identifiant')->nullable()->unique();    // identifiant LDAP

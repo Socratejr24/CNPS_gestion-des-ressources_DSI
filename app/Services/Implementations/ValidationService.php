@@ -106,7 +106,7 @@ class ValidationService implements IValidationService
         $niveau = $this->exigerValideur($demande, $valideur);
 
         if (blank($motif)) {
-            throw new RegleMetierException('Le motif du rejet est obligatoire (RG-21).');
+            throw new RegleMetierException('Le motif du rejet est obligatoire.');
         }
 
         return DB::transaction(function () use ($demande, $valideur, $motif, $niveau) {

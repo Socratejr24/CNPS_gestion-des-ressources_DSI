@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\ConnexionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemandeController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PhotoProfilController;
 use App\Http\Controllers\TraitementController;
 use App\Http\Controllers\ValidationController;
 use App\Models\Role;
@@ -37,6 +38,11 @@ Route::middleware('auth')->group(function () {
 
     // Signal d'activité du navigateur (déconnexion après inactivité, cf. DeconnecterSiInactif).
     Route::post('/session/maintenir', [ConnexionController::class, 'maintenir'])->name('session.maintenir');
+
+    // Photo de profil : chacun gère la sienne ; tout utilisateur connecté voit celle des autres.
+    Route::post('/profil/photo', [PhotoProfilController::class, 'changer'])->name('profil.photo.changer');
+    Route::delete('/profil/photo', [PhotoProfilController::class, 'retirer'])->name('profil.photo.retirer');
+    Route::get('/utilisateurs/{utilisateur}/photo', [PhotoProfilController::class, 'afficher'])->whereNumber('utilisateur')->name('utilisateurs.photo');
 
     // Notifications internes (SFD §12.3).
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -72,6 +78,9 @@ Route::middleware('auth')->group(function () {
         Route::delete('/demandes/{demande}', [DemandeController::class, 'destroy'])->whereNumber('demande')->name('demandes.destroy');
         Route::post('/demandes/{demande}/soumettre', [DemandeController::class, 'soumettre'])->whereNumber('demande')->name('demandes.soumettre');
         Route::post('/demandes/{demande}/reponse', [DemandeController::class, 'repondre'])->whereNumber('demande')->name('demandes.repondre');
+        // Modifier la demande et la renvoyer, en réponse à une demande d'informations.
+        Route::get('/demandes/{demande}/completer', [DemandeController::class, 'completer'])->whereNumber('demande')->name('demandes.completer');
+        Route::put('/demandes/{demande}/completer', [DemandeController::class, 'enregistrerComplement'])->whereNumber('demande')->name('demandes.completer.enregistrer');
 
         // Validation hiérarchique N+1 / N+2 (SFD §7) — contrôle fin par DemandePolicy::decider.
         Route::get('/validations', [ValidationController::class, 'index'])->name('validations.index');
