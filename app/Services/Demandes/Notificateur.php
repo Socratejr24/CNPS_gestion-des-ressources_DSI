@@ -165,15 +165,20 @@ final class Notificateur
         return $demande->evenements()
             ->where('action', ActionDemande::VALIDATION)
             ->where('niveau', 'N1')
-            ->latest('id')
+            ->reorder()->latest('id')
             ->first()?->utilisateur;
     }
 
+    /**
+     * Auteur de la question à laquelle le demandeur répond. reorder() est indispensable :
+     * la relation evenements() trie déjà par ordre chronologique, et latest() seul
+     * renverrait la première question (le N+1) au lieu de la dernière (le receveur).
+     */
     private static function auteurDerniereQuestion(Demande $demande): ?User
     {
         return $demande->evenements()
             ->where('action', ActionDemande::DEMANDE_INFORMATIONS)
-            ->latest('id')
+            ->reorder()->latest('id')
             ->first()?->utilisateur;
     }
 }

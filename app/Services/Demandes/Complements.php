@@ -46,7 +46,8 @@ final class Complements
         }
 
         $retour = $demande->statut_retour_complement;
-        $niveau = $demande->evenements()->where('action', ActionDemande::DEMANDE_INFORMATIONS)->latest('id')->value('niveau');
+        // reorder() : la relation trie déjà par ordre chronologique, latest() seul ne l'inverserait pas.
+        $niveau = $demande->evenements()->where('action', ActionDemande::DEMANDE_INFORMATIONS)->reorder()->latest('id')->value('niveau');
 
         $demande->statut = $retour;
         $demande->statut_retour_complement = null;

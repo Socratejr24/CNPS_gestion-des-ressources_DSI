@@ -233,6 +233,30 @@ class ComplementDemandeTest extends TestCase
         Notification::assertSentTo($this->agent, EvenementDemande::class);
     }
 
+    public function test_la_reponse_va_a_l_auteur_de_la_derniere_question(): void
+    {
+        // Première question du N+1, réponse, puis validations et seconde question du receveur.
+        $demande = $this->demandeSoumise();
+        $this->actingAs($this->chef)->post("/demandes/{$demande->id}/informations", ['question' => 'Pour quel projet ?']);
+        $this->actingAs($this->agent)->post("/demandes/{$demande->id}/reponse", ['reponse' => 'Projet GRH.']);
+        $this->actingAs($this->chef)->post("/demandes/{$demande->id}/valider");
+        $this->actingAs($this->responsable)->post("/demandes/{$demande->id}/valider");
+        $this->actingAs($this->receveur)->post("/demandes/{$demande->id}/prise-en-charge");
+        $this->actingAs($this->receveur)->post("/demandes/{$demande->id}/informations-receveur", ['question' => 'HDMI ou DisplayPort ?']);
+
+        Notification::fake();
+        $this->actingAs($this->agent)->post("/demandes/{$demande->id}/reponse", ['reponse' => 'DisplayPort.'])
+            ->assertSessionHasNoErrors();
+
+        Notification::assertSentTo($this->receveur, EvenementDemande::class, fn ($n) => str_contains($n->toArray($this->receveur)['titre'], 'Réponse du demandeur'));
+        Notification::assertNotSentTo($this->chef, EvenementDemande::class);
+
+        // Le niveau de la réponse est celui de la dernière question (receveur : aucun niveau), pas « N1 ».
+        $reponses = $demande->evenements()->where('action', ActionDemande::REPONSE_INFORMATIONS)->get();
+        $this->assertSame(['N1', null], $reponses->pluck('niveau')->all());
+        $this->assertSame(DemandeStatut::EN_COURS_TRAITEMENT, $demande->refresh()->statut);
+    }
+
     public function test_le_valideur_est_prevenu_de_la_demande_modifiee(): void
     {
         $demande = $this->demandeSoumise();
