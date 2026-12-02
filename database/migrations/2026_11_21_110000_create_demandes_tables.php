@@ -102,7 +102,8 @@ return new class extends Migration
             $table->foreignId('demande_ligne_id')->index()->constrained('demande_lignes')->restrictOnDelete();
             $table->unsignedInteger('quantite')->default(0); // 0 : quantité non précisée
             $table->timestamps();
-            $table->unique(['demande_anomalie_id', 'demande_ligne_id']);
+            // Nom explicite : le nom généré (67 caractères) dépasse la limite de 64 de MySQL.
+            $table->unique(['demande_anomalie_id', 'demande_ligne_id'], 'anomalie_lignes_anomalie_ligne_unique');
         });
 
         $this->creerRegles();

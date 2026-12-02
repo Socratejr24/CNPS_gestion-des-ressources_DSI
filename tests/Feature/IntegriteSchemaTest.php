@@ -163,12 +163,46 @@ class IntegriteSchemaTest extends TestCase
                 DB::table('demande_lignes')->where('id', $ligne->id)->update($valeurs);
                 $this->fail('Quantité invalide acceptée : '.json_encode($valeurs));
             } catch (QueryException $e) {
-                $this->assertStringContainsString('demande_lignes_quantites_valides', $e->getMessage());
+                // MySQL refuse un négatif dès la colonne non signée (« Out of range »), avant le CHECK :
+                // le refus est le même, seul le message change selon le moteur.
+                $this->assertMatchesRegularExpression('/demande_lignes_quantites_valides|Out of range value/', $e->getMessage());
             }
         }
 
         DB::table('demande_lignes')->where('id', $ligne->id)->update(['quantite_fournie' => 0]);
         $this->assertSame(0, $ligne->refresh()->quantite_fournie);
+    }
+
+    public function test_noms_d_index_compatibles_mysql(): void
+    {
+        // MySQL refuse les identifiants de plus de 64 caractères (erreur 1059), SQLite non :
+        // un nom généré trop long ne casserait la migration qu'en production. Le nommer explicitement.
+        $tropLongs = [];
+        foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+            foreach (Schema::getIndexes($table) as $index) {
+                if (mb_strlen($index['name']) > 64) {
+                    $tropLongs[] = "$table.{$index['name']} (".mb_strlen($index['name']).')';
+                }
+            }
+            foreach (array_keys($this->clesEtrangeresAttendues($table)) as $nom) {
+                if (mb_strlen($nom) > 64) {
+                    $tropLongs[] = "$table.$nom (".mb_strlen($nom).')';
+                }
+            }
+        }
+
+        $this->assertSame([], $tropLongs, 'Noms de plus de 64 caractères : '.implode(', ', $tropLongs));
+    }
+
+    /** Noms que Laravel donne aux clés étrangères sous MySQL (« table_colonne_foreign »). */
+    private function clesEtrangeresAttendues(string $table): array
+    {
+        $noms = [];
+        foreach (Schema::getForeignKeys($table) as $cle) {
+            $noms[strtolower($table.'_'.implode('_', $cle['columns']).'_foreign')] = true;
+        }
+
+        return $noms;
     }
 
     public function test_categorie_de_ressource_obligatoire_en_base(): void
