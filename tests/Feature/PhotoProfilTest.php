@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Service;
 use App\Models\User;
+use App\Services\Implementations\UtilisateurService;
+use App\Services\Interfaces\IUtilisateurService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -84,6 +86,26 @@ class PhotoProfilTest extends TestCase
             ->assertSessionHas('warning', 'La photo est trop petite (64 × 64 pixels au minimum).');
 
         $this->assertNull($this->agent->refresh()->photo);
+    }
+
+    public function test_message_clair_si_l_extension_gd_manque(): void
+    {
+        // Serveur sans GD : pas d'erreur 500, un message compréhensible, rien n'est enregistré.
+        $this->app->bind(IUtilisateurService::class, fn ($app) => new class extends UtilisateurService
+        {
+            protected function traitementImageDisponible(): bool
+            {
+                return false;
+            }
+        });
+
+        $this->actingAs($this->agent)
+            ->post('/profil/photo', ['photo' => UploadedFile::fake()->image('p.jpg', 300, 300)])
+            ->assertRedirect()
+            ->assertSessionHas('warning', 'La photo ne peut pas être traitée : le serveur n\'a pas l\'extension PHP « GD ». Prévenez l\'administrateur de l\'application.');
+
+        $this->assertNull($this->agent->refresh()->photo);
+        $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
     public function test_nouvelle_photo_et_retrait_suppriment_l_ancien_fichier(): void

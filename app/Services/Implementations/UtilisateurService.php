@@ -12,6 +12,7 @@ use App\Services\Interfaces\IUtilisateurService;
 use App\Support\Pagination;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -123,6 +124,13 @@ class UtilisateurService implements IUtilisateurService
 
     public function changerPhoto(User $utilisateur, UploadedFile $fichier): User
     {
+        if (! $this->traitementImageDisponible()) {
+            // Configuration du serveur, pas une erreur de l'utilisateur : message clair et trace pour l'exploitant.
+            Log::error('Photo de profil : extension PHP « gd » non activée. Activer « extension=gd » dans php.ini, puis relancer PHP.');
+
+            throw new RegleMetierException('La photo ne peut pas être traitée : le serveur n\'a pas l\'extension PHP « GD ». Prévenez l\'administrateur de l\'application.');
+        }
+
         $source = @imagecreatefromstring((string) file_get_contents($fichier->getRealPath()));
         if ($source === false) {
             throw new RegleMetierException('Le fichier n\'est pas une image lisible. Choisissez une photo JPEG, PNG ou WebP.');
@@ -155,6 +163,12 @@ class UtilisateurService implements IUtilisateurService
         }
 
         return $utilisateur;
+    }
+
+    /** Extension GD (recadrage et réencodage des photos), déclarée dans composer.json (ext-gd). */
+    protected function traitementImageDisponible(): bool
+    {
+        return extension_loaded('gd') && function_exists('imagecreatefromstring');
     }
 
     public function retirerPhoto(User $utilisateur): User
